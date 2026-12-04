@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理 - 大棚管理系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2E7D32', // 深绿色作为主色调
+                        secondary: '#4CAF50', // 中绿色作为辅助色
+                        accent: '#8BC34A', // 浅绿色作为强调色
+                        neutral: '#F5F5F5', // 浅灰色作为中性色
+                        'neutral-dark': '#424242', // 深灰色作为中性深色
+                        'surface': '#FAFAFA',
+                        'on-surface': '#757575'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px 0 rgba(0, 0, 0, 0.05), 0 2px 4px 0 rgba(0, 0, 0, 0.03)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+                    }
+                }
+            }
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .nav-link {
+                @apply flex items-center p-3 text-gray-700 rounded-lg hover:bg-primary hover:bg-opacity-10 hover:text-primary transition-all-300;
+            }
+            .nav-link.active {
+                @apply bg-primary bg-opacity-10 text-primary font-medium;
+            }
+            .card {
+                @apply bg-white rounded-xl shadow-card p-5 transition-all-300 hover:shadow-card-hover;
+            }
+            .btn {
+                @apply px-4 py-2 rounded-lg font-medium transition-all-300 focus:outline-none focus:ring-2 focus:ring-offset-2;
+            }
+            .btn-primary {
+                @apply bg-primary text-white hover:bg-opacity-90 focus:ring-primary;
+            }
+            .btn-secondary {
+                @apply bg-gray-200 text-gray-800 hover:bg-gray-300 focus:ring-gray-400;
+            }
+            .btn-success {
+                @apply bg-green-500 text-white hover:bg-green-600 focus:ring-green-500;
+            }
+            .btn-danger {
+                @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500;
+            }
+            .input-field {
+                @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+            }
+            .table-row-hover {
+                @apply hover:bg-gray-50 transition-all-300;
+            }
+            .badge {
+                @apply px-2 py-1 text-xs font-medium rounded-full;
+            }
+            .badge-success {
+                @apply bg-green-100 text-green-800;
+            }
+            .badge-warning {
+                @apply bg-yellow-100 text-yellow-800;
+            }
+            .badge-danger {
+                @apply bg-red-100 text-red-800;
+            }
+            .badge-info {
+                @apply bg-blue-100 text-blue-800;
+            }
+            .scrollable-dropdown {
+                max-height: 200px;
+                overflow-y: auto;
+            }
+            /* 新增美化样式 */
+            .search-container {
+                @apply bg-gradient-to-r from-gray-50 to-neutral rounded-2xl p-5 mb-6 border border-gray-100;
+            }
+
+            .table-header {
+                @apply px-4 py-3.5 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider;
+            }
+
+            .table-cell {
+                @apply px-4 py-4 text-sm text-gray-700 whitespace-nowrap;
+            }
+
+            .status-badge {
+                @apply px-3 py-1 text-xs font-medium rounded-full inline-flex items-center;
+            }
+
+            .form-label {
+                @apply block text-sm font-medium text-gray-700 mb-2;
+            }
+
+            .tab-button {
+                @apply py-4 px-1 border-b-2 font-medium text-sm transition-all-300;
+            }
+
+            .tab-button-active {
+                @apply border-primary text-primary font-medium;
+            }
+
+            .animate-fade-in-up {
+                animation: fade-in-up 0.3s ease-out forwards;
+            }
+        }
+    </style>
+</head>
+<body class="bg-surface font-sans">
+<div class="flex h-screen overflow-hidden">
+    <!-- 侧边导航栏 -->
+    <aside class="w-64 bg-white shadow-lg hidden md:block">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-primary flex items-center">
+                <i class="fa fa-leaf mr-3 text-xl"></i>
+                <span>大棚管理系统</span>
+            </h1>
+        </div>
+        <nav class="p-4 space-y-1 mt-2">
+            <a href="/user" class="nav-link" data-section="dashboard">
+                <i class="fa fa-users w-6 text-lg"></i>
+                <span class="ml-3">员工管理</span>
+            </a>
+            <a href="/farmland/list/page" class="nav-link " data-section="farmland">
+                <i class="fa fa-map-o w-6 text-lg"></i>
+                <span class="ml-3">耕地管理</span>
+            </a>
+            <a href="/fm/fm.do" class="nav-link" data-section="finance">
+                <i class="fa fa-money w-6 text-lg"></i>
+                <span class="ml-3">财务管理</span>
+            </a>
+            <a href="/inventory/list/page" class="nav-link active" data-section="inventory">
+                <i class="fa fa-cubes w-6 text-lg"></i>
+                <span class="ml-3">库存管理</span>
+            </a>
+            <a href="/ai/ai.do" class="nav-link" data-section="ai">
+                <i class="fa fa-robot w-6 text-lg"></i>
+                <span class="ml-3">AI小助手</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 overflow-y-auto">
+        <!-- 顶部状态栏 -->
+        <header class="bg-white shadow-sm">
+            <div class="flex justify-between items-center p-6">
+                <div class="flex items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" id="page-title">库存管理</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="btn btn-primary" onclick="openAddInventoryModal()">
+                        <i class="fa fa-plus mr-2"></i>新增库存
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 标签页导航 -->
+        <div class="px-6 mt-2 border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8">
+                <button onclick="showTab('inventory')" class="tab-button border-primary text-primary">库存管理</button>
+                <button onclick="showTab('material')" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">物资信息</button>
+                <button onclick="showTab('category')" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">物资分类</button>
+                <button onclick="showTab('warehouse')" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">仓库管理</button>
+                <button onclick="showTab('inbound')" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">入库单</button>
+                <button onclick="showTab('outbound')" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">出库单</button>
+            </nav>
+        </div>
+
+        <!-- 库存管理内容 -->
+        <div id="inventory-tab" class="tab-content">
+            <div class="p-6 space-y-5" id="inventory-content">
+                <!-- 统计卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                    <div class="card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-blue-100 text-blue-600 mr-4">
+                                <i class="fa fa-boxes text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">总库存数</p>
+                                <h3 class="text-2xl font-bold" id="total-inventories">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-green-100 text-green-600 mr-4">
+                                <i class="fa fa-cube text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">物资种类</p>
+                                <h3 class="text-2xl font-bold" id="material-types">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-yellow-100 text-yellow-600 mr-4">
+                                <i class="fa fa-warehouse text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">仓库数量</p>
+                                <h3 class="text-2xl font-bold" id="warehouses">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="flex items-center">
+                            <div class="p-3 rounded-lg bg-red-100 text-red-600 mr-4">
+                                <i class="fa fa-exclamation-triangle text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">预警库存</p>
+                                <h3 class="text-2xl font-bold" id="warning-inventories">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 库存列表 -->
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">库存列表</h3>
+                        <div class="flex space-x-2">
+                            <input type="text" id="search-input" placeholder="仓库ID/批次号" class="input-field w-64">
+                            <button class="btn btn-success" onclick="searchInventories()">
+                                <i class="fa fa-search mr-2"></i>搜索
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left">仓库ID</th>
+                                <th class="px-4 py-3 text-left">批次号</th>
+                                <th class="px-4 py-3 text-left">生产日期</th>
+                                <th class="px-4 py-3 text-left">到期日期</th>
+                                <th class="px-4 py-3 text-left">数量</th>
+                                <th class="px-4 py-3 text-left">成本价</th>
+                                <th class="px-4 py-3 text-left">总价值</th>
+                                <th class="px-4 py-3 text-left">库存位置</th>
+                                <th class="px-4 py-3 text-left">创建时间</th>
+                                <th class="px-4 py-3 text-left">更新时间</th>
+                                <th class="px-4 py-3 text-left">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="inventory-table-body">
+                            <tr>
+                                <td colspan="13" class="px-4 py-3 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 物资信息内容 -->
+        <div id="material-tab" class="tab-content hidden">
+            <div class="p-6 space-y-5">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">物资列表</h3>
+                        <div class="flex space-x-2">
+                            <input type="text" id="material-search-input" placeholder="物资编号/物资名称" class="input-field w-64">
+                            <button class="btn btn-success" onclick="searchMaterials()">
+                                <i class="fa fa-search mr-2"></i>搜索
+                            </button>
+                            <button class="btn btn-primary" onclick="openAddMaterialModal()">
+                                <i class="fa fa-plus mr-2"></i>新增物资
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left">物资编号</th>
+                                <th class="px-4 py-3 text-left">物资名称</th>
+                                <th class="px-4 py-3 text-left">分类ID</th>
+                                <th class="px-4 py-3 text-left">规格</th>
+                                <th class="px-4 py-3 text-left">单位</th>
+                                <th class="px-4 py-3 text-left">供应商</th>
+                                <th class="px-4 py-3 text-left">供应商联系人</th>
+                                <th class="px-4 py-3 text-left">安全库存</th>
+                                <th class="px-4 py-3 text-left">创建时间</th>
+                                <th class="px-4 py-3 text-left">更新时间</th>
+                                <th class="px-4 py-3 text-left">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="material-table-body">
+                            <tr>
+                                <td colspan="11" class="px-4 py-3 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 物资分类内容 -->
+        <div id="category-tab" class="tab-content hidden">
+            <div class="p-5 space-y-5">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">物资分类</h3>
+                        <div class="flex space-x-2">
+                            <button class="btn btn-primary" onclick="importRootCategory()">
+                                <i class="fa fa-download mr-2"></i>引入起始类
+                            </button>
+                            <button class="btn btn-primary" onclick="openAddCategoryModal()">
+                                <i class="fa fa-plus mr-2"></i>新增分类
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left">分类名称</th>
+                                <th class="px-4 py-3 text-left">父分类</th>
+                                <th class="px-4 py-3 text-left">描述</th>
+                                <th class="px-4 py-3 text-left">排序</th>
+                                <th class="px-4 py-3 text-left">创建时间</th>
+                                <th class="px-4 py-3 text-left">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="category-table-body">
+                            <tr>
+                                <td colspan="6" class="px-4 py-3 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 仓库管理内容 -->
+        <div id="warehouse-tab" class="tab-content hidden">
+            <div class="p-6 space-y-5">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">仓库列表</h3>
+                        <div class="flex space-x-2">
+                            <input type="text" id="warehouse-search-input" placeholder="仓库编号/仓库名称" class="input-field w-64">
+                            <button class="btn btn-success" onclick="searchWarehouses()">
+                                <i class="fa fa-search mr-2"></i>搜索
+                            </button>
+                            <button class="btn btn-primary" onclick="openAddWarehouseModal()">
+                                <i class="fa fa-plus mr-2"></i>新增仓库
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left">仓库编号</th>
+                                <th class="px-4 py-3 text-left">仓库名称</th>
+                                <th class="px-4 py-3 text-left">位置</th>
+                                <th class="px-4 py-3 text-left">面积</th>
+                                <th class="px-4 py-3 text-left">管理员</th>
+                                <th class="px-4 py-3 text-left">电话</th>
+                                <th class="px-4 py-3 text-left">存储条件</th>
+                                <th class="px-4 py-3 text-left">状态</th>
+                                <th class="px-4 py-3 text-left">创建时间</th>
+                                <th class="px-4 py-3 text-left">更新时间</th>
+                                <th class="px-4 py-3 text-left">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="warehouse-table-body">
+                            <tr>
+                                <td colspan="7" class="px-4 py-3 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 入库单内容 -->
+        <div id="inbound-tab" class="tab-content hidden">
+            <div class="p-6 space-y-5">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">入库单列表</h3>
+                        <div class="flex space-x-2">
+                            <input type="text" id="inbound-search-input" placeholder="入库单号/物资名称" class="input-field w-64">
+                            <button class="btn btn-success" onclick="searchInbounds()">
+                                <i class="fa fa-search mr-2"></i>搜索
+                            </button>
+                            <button class="btn btn-primary" onclick="openAddInboundModal()">
+                                <i class="fa fa-plus mr-2"></i>新增入库单
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left">入库单号</th>
+                                <th class="px-4 py-3 text-left">物资名称</th>
+                                <th class="px-4 py-3 text-left">仓库</th>
+                                <th class="px-4 py-3 text-left">数量</th>
+                                <th class="px-4 py-3 text-left">单价</th>
+                                <th class="px-4 py-3 text-left">总价</th>
+                                <th class="px-4 py-3 text-left">供应商</th>
+                                <th class="px-4 py-3 text-left">操作员</th>
+                                <th class="px-4 py-3 text-left">入库时间</th>
+                                <th class="px-4 py-3 text-left">状态</th>
+                                <th class="px-4 py-3 text-left">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="inbound-table-body">
+                            <tr>
+                                <td colspan="11" class="px-4 py-3 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 出库单内容 -->
+        <div id="outbound-tab" class="tab-content hidden">
+            <div class="p-6 space-y-5">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">出库单列表</h3>
+                        <div class="flex space-x-2">
+                            <input type="text" id="outbound-search-input" placeholder="出库单号/物资名称" class="input-field w-64">
+                            <button class="btn btn-success" onclick="searchOutbounds()">
+                                <i class="fa fa-search mr-2"></i>搜索
+                            </button>
+                            <button class="btn btn-primary" onclick="openAddOutboundModal()">
+                                <i class="fa fa-plus mr-2"></i>新增出库单
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                            <tr class="bg-gray-50">
+                                <th class="px-4 py-3 text-left">出库单号</th>
+                                <th class="px-4 py-3 text-left">物资名称</th>
+                                <th class="px-4 py-3 text-left">仓库</th>
+                                <th class="px-4 py-3 text-left">数量</th>
+                                <th class="px-4 py-3 text-left">领用单位/人</th>
+                                <th class="px-4 py-3 text-left">领用用途</th>
+                                <th class="px-4 py-3 text-left">操作员</th>
+                                <th class="px-4 py-3 text-left">出库时间</th>
+                                <th class="px-4 py-3 text-left">状态</th>
+                                <th class="px-4 py-3 text-left">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="outbound-table-body">
+                            <tr>
+                                <td colspan="9" class="px-4 py-3 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<!--模态框用于添加、修改库存-->
+<!-- 库存模态框 -->
+<div id="inventory-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-lg font-semibold" id="inventory-modal-title">新增库存</h3>
+                <button onclick="closeInventoryModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <form id="inventory-form" class="p-5 space-y-4">
+                <input type="hidden" id="inventory-id" name="id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">物资</label>
+                        <select id="inventory-material-id" name="materialId" class="input-field" required>
+                            <option value="">请选择物资</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">仓库</label>
+                        <select id="inventory-warehouse-id" name="warehouseId" class="input-field" required>
+                            <option value="">请选择仓库</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">批次号</label>
+                        <input type="text" id="inventory-batch-no" name="batchNo" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">生产日期</label>
+                        <input type="date" id="inventory-production-date" name="productionDate" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">到期日期</label>
+                        <input type="date" id="inventory-expiry-date" name="expiryDate" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">数量 <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.01" id="inventory-quantity" name="quantity" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">成本价</label>
+                        <input type="number" step="0.01" id="inventory-cost-price" name="costPrice" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">总价值</label>
+                        <input type="number" step="0.01" id="inventory-total-value" name="totalValue" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">库存位置</label>
+                        <input type="text" id="inventory-stock-position" name="stockPosition" class="input-field">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 p-5 border-t">
+                    <button type="button" class="btn btn-secondary" onclick="closeInventoryModal()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitInventoryForm()">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!--模态框用于添加、修改物资管理-->
+<!-- 物资管理模态框 -->
+<div id="material-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-lg font-semibold" id="material-modal-title">新增物资</h3>
+                <button onclick="closeMaterialModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <form id="material-form" class="p-5 space-y-4">
+                <input type="hidden" id="material-id" name="id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">物资编号 <span class="text-red-500">*</span></label>
+                        <input type="text" id="material-no" name="materialNo" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">物资名称 <span class="text-red-500">*</span></label>
+                        <input type="text" id="material-name" name="materialName" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">分类 <span class="text-red-500">*</span></label>
+                        <select id="material-category-id" name="categoryId" class="input-field" required>
+                            <option value="">请选择分类</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">规格</label>
+                        <input type="text" id="material-spec" name="spec" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">单位</label>
+                        <input type="text" id="material-unit" name="unit" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">供应商</label>
+                        <input type="text" id="material-supplier" name="supplier" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">供应商联系人</label>
+                        <input type="text" id="material-contact" name="contact" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
+                        <input type="text" id="material-phone" name="phone" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">安全库存</label>
+                        <input type="number" step="0.01" id="material-safe-stock" name="safeStock" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                        <input type="text" id="material-remarks" name="remarks" class="input-field">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 p-5 border-t">
+                    <button type="button" class="btn btn-secondary" onclick="closeMaterialModal()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitMaterialForm()">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!--模态框用于添加、修改仓库-->
+<!-- 仓库模态框 -->
+<div id="warehouse-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-lg font-semibold" id="warehouse-modal-title">新增仓库</h3>
+                <button onclick="closeWarehouseModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <form id="warehouse-form" class="p-5 space-y-4">
+                <input type="hidden" id="warehouse-id" name="id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">仓库编号 <span class="text-red-500">*</span></label>
+                        <input type="text" id="warehouse-no" name="warehouseNo" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">仓库名称 <span class="text-red-500">*</span></label>
+                        <input type="text" id="warehouse-name" name="warehouseName" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">位置</label>
+                        <input type="text" id="warehouse-location" name="location" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">面积</label>
+                        <input type="number" step="0.01" id="warehouse-area" name="area" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">管理员</label>
+                        <input type="text" id="warehouse-manager" name="manager" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
+                        <input type="text" id="warehouse-phone" name="phone" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">存储条件</label>
+                        <input type="text" id="warehouse-condition" name="condition" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">状态</label>
+                        <select id="warehouse-status" name="status" class="input-field">
+                            <option value="1">启用</option>
+                            <option value="0">禁用</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                        <textarea id="warehouse-remarks" name="remarks" rows="3" class="input-field"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 p-5 border-t">
+                    <button type="button" class="btn btn-secondary" onclick="closeWarehouseModal()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitWarehouseForm()">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- 入库单模态框 -->
+<div id="inbound-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-lg font-semibold" id="inbound-modal-title">新增入库单</h3>
+                <button onclick="closeInboundModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <form id="inbound-form" class="p-5 space-y-4">
+                <input type="hidden" id="inbound-id" name="id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">入库单号 <span class="text-red-500">*</span></label>
+                        <input type="text" id="inbound-order-no" name="orderNo" class="input-field" required readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">物资 <span class="text-red-500">*</span></label>
+                        <select id="inbound-material-id" name="materialId" class="input-field" required>
+                            <option value="">请选择物资</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">仓库 <span class="text-red-500">*</span></label>
+                        <select id="inbound-warehouse-id" name="warehouseId" class="input-field" required>
+                            <option value="">请选择仓库</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">数量 <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.01" id="inbound-quantity" name="quantity" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">单价 <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.01" id="inbound-unit-price" name="unitPrice" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">总价 <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.01" id="inbound-total-price" name="totalPrice" class="input-field" required readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">供应商</label>
+                        <input type="text" id="inbound-supplier" name="supplier" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">操作员 <span class="text-red-500">*</span></label>
+                        <select id="inbound-operator-id" name="operatorId" class="input-field" required>
+                            <option value="">请选择操作员</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">入库时间 <span class="text-red-500">*</span></label>
+                        <input type="datetime-local" id="inbound-time" name="time" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">状态</label>
+                        <select id="inbound-status" name="status" class="input-field">
+                            <option value="0">未审核</option>
+                            <option value="1">已审核</option>
+                            <option value="2">已取消</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                        <textarea id="inbound-remarks" name="remarks" rows="3" class="input-field"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 p-5 border-t">
+                    <button type="button" class="btn btn-secondary" onclick="closeInboundModal()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitInboundForm()">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- 出库单模态框 -->
+<div id="outbound-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl">
+            <div class="flex justify-between items-center p-5 border-b">
+                <h3 class="text-lg font-semibold" id="outbound-modal-title">新增出库单</h3>
+                <button onclick="closeOutboundModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <form id="outbound-form" class="p-5 space-y-4">
+                <input type="hidden" id="outbound-id" name="id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">出库单号 <span class="text-red-500">*</span></label>
+                        <input type="text" id="outbound-order-no" name="orderNo" class="input-field" required readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">物资 <span class="text-red-500">*</span></label>
+                        <select id="outbound-material-id" name="materialId" class="input-field" required>
+                            <option value="">请选择物资</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">仓库 <span class="text-red-500">*</span></label>
+                        <select id="outbound-warehouse-id" name="warehouseId" class="input-field" required>
+                            <option value="">请选择仓库</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">数量 <span class="text-red-500">*</span></label>
+                        <input type="number" step="0.01" id="outbound-quantity" name="quantity" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">领用用途 <span class="text-red-500">*</span></label>
+                        <input type="text" id="outbound-purpose" name="purpose" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">领用单位/人 <span class="text-red-500">*</span></label>
+                        <input type="text" id="outbound-recipient" name="recipient" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">操作员 <span class="text-red-500">*</span></label>
+                        <select id="outbound-operator-id" name="operatorId" class="input-field" required>
+                            <option value="">请选择操作员</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">出库时间 <span class="text-red-500">*</span></label>
+                        <input type="datetime-local" id="outbound-time" name="time" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">状态</label>
+                        <select id="outbound-status" name="status" class="input-field">
+                            <option value="0">未审核</option>
+                            <option value="1">已审核</option>
+                            <option value="2">已取消</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                        <textarea id="outbound-remarks" name="remarks" rows="3" class="input-field"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 p-5 border-t">
+                    <button type="button" class="btn btn-secondary" onclick="closeOutboundModal()">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitOutboundForm()">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // 定义API基础路径
+    const API_BASE = '/inventory';
+
+    // 格式化日期时间用于input控件
+    function formatDateTimeForInput(dateStr) {
+        // 检查dateStr是否为有效值
+        if (!dateStr) return '';
+
+        // 如果是时间戳（数字类型）
+        if (typeof dateStr === 'number') {
+            const date = new Date(dateStr);
+            // 检查日期是否有效
+            if (isNaN(date.getTime())) return '';
+            // 格式化为 YYYY-MM-DD HH:mm 格式
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        // 如果dateStr是Date对象，先转换为字符串
+        if (dateStr instanceof Date) {
+            dateStr = dateStr.toISOString();
+        }
+
+        // 如果dateStr不是字符串类型，先转换为字符串
+        if (typeof dateStr !== 'string') {
+            dateStr = String(dateStr);
+        }
+
+        // 假设后端返回的是标准ISO格式时间字符串，将T替换为空格
+        let formattedDate = dateStr.substring(0, 16); // 截取到分钟部分
+        return formattedDate.replace('T', ' '); // 将T替换为空格
+    }
+
+    // 格式化日期用于input控件
+    function formatDateForInput(dateStr) {
+        // 检查dateStr是否为有效值
+        if (!dateStr) return '';
+
+        // 如果是时间戳（数字类型）
+        if (typeof dateStr === 'number') {
+            const date = new Date(dateStr);
+            // 检查日期是否有效
+            if (isNaN(date.getTime())) return '';
+            return date.toISOString().substring(0, 10);
+        }
+
+        // 如果dateStr是Date对象，先转换为字符串
+        if (dateStr instanceof Date) {
+            dateStr = dateStr.toISOString();
+        }
+
+        // 如果dateStr不是字符串类型，先转换为字符串
+        if (typeof dateStr !== 'string') {
+            dateStr = String(dateStr);
+        }
+
+        // 假设后端返回的是标准ISO格式时间字符串
+        return dateStr.substring(0, 10); // 只保留日期部分
+    }
+
+    // 加载库存统计信息
+    function loadInventoryStatistics() {
+        $.ajax({
+            url: `${API_BASE}/statistics`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var statistics = result.data;
+                    // 更新页面上的统计数字
+                    $('#total-inventories').text(statistics.totalInventories);
+                    $('#material-types').text(statistics.materialTypes);
+                    $('#warehouses').text(statistics.warehouses);
+                    $('#warning-inventories').text(statistics.warningInventories);
+                } else {
+                    console.log('加载统计信息失败: ' + result.message);
+                }
+            },
+            error: function() {
+                console.log('加载统计信息时发生错误');
+            }
+        });
+    }
+
+    // ==================== 库存相关函数 ====================
+
+    // 打开新增库存模态框
+    function openAddInventoryModal() {
+        $('#inventory-modal-title').text('新增库存');
+        $('#inventory-form')[0].reset();
+        $('#inventory-id').val('');
+
+        // 加载物资和仓库列表到下拉框
+        loadMaterialsToSelect();
+        loadWarehousesToSelect();
+
+        $('#inventory-modal').removeClass('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭库存模态框
+    function closeInventoryModal() {
+        $('#inventory-modal').addClass('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 提交库存表单
+    function submitInventoryForm() {
+        // 表单验证
+        var materialNo = $('#inventory-material-id').val().trim();
+        var warehouseNo = $('#inventory-warehouse-id').val().trim();
+        var quantity = $('#inventory-quantity').val().trim();
+
+        if (!materialNo) {
+            alert('请选择物资');
+            return;
+        }
+
+        if (!warehouseNo) {
+            alert('请选择仓库');
+            return;
+        }
+
+        if (!quantity || isNaN(quantity) || parseFloat(quantity) <= 0) {
+            alert('请输入有效的数量');
+            return;
+        }
+
+        var formData = {};
+        var id = $('#inventory-id').val();
+
+        // 收集表单数据
+        $('#inventory-form').serializeArray().forEach(function(field) {
+            if (field.value !== '') {
+                // 尝试转换数字类型
+                if (!isNaN(field.value) && !isNaN(parseFloat(field.value))) {
+                    formData[field.name] = parseFloat(field.value);
+                } else {
+                    formData[field.name] = field.value;
+                }
+            }
+        });
+
+        // 确保传递的是编号而不是ID
+        formData.materialNo = materialNo;
+        formData.warehouseNo = warehouseNo;
+
+        // 移除原来的ID字段（如果存在）
+        delete formData.materialId;
+        delete formData.warehouseId;
+
+        var url = id ? `${API_BASE}/update/${id}` : `${API_BASE}/add`;
+        var method = id ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert(id ? '库存更新成功' : '库存新增成功');
+                    closeInventoryModal();
+                    loadInventoryList(); // 需要重新加载列表
+                    loadInventoryStatistics();
+                } else {
+                    alert((id ? '更新' : '新增') + '失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert((id ? '更新' : '新增') + '时发生错误');
+            }
+        });
+    }
+
+    // 编辑库存
+    function editInventory(id) {
+        $.ajax({
+            url: `${API_BASE}/get/${id}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var inventory = result.data;
+                    $('#inventory-modal-title').text('编辑库存');
+
+                    // 填充表单数据
+                    $('#inventory-id').val(inventory.id);
+                    $('#inventory-batch-no').val(inventory.batchNo);
+                    $('#inventory-quantity').val(inventory.quantity);
+                    $('#inventory-cost-price').val(inventory.costPrice);
+                    $('#inventory-location').val(inventory.location);
+                    $('#inventory-production-date').val(formatDateForInput(inventory.productionDate));
+                    $('#inventory-expiry-date').val(formatDateForInput(inventory.expiryDate));
+
+                    // 加载下拉列表并设置选中项
+                    loadMaterialsToSelect();
+                    loadWarehousesToSelect();
+
+                    // 设置选中的物资和仓库（使用编号而不是ID）
+                    setTimeout(() => {
+                        // 设置选中的物资和仓库编号
+                        $('#inventory-material-id').val(inventory.materialNo);
+                        $('#inventory-warehouse-id').val(inventory.warehouseNo);
+                    }, 100);
+
+                    $('#inventory-modal').removeClass('hidden');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    alert('加载库存信息失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载库存信息时发生错误');
+            }
+        });
+    }
+
+
+
+    // 删除库存
+    function deleteInventory(id) {
+        if (confirm('确定要删除这条库存记录吗？')) {
+            $.ajax({
+                url: `${API_BASE}/delete/${id}`,
+                method: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        alert('删除成功');
+                        loadInventoryList(); // 需要重新加载列表
+                        loadInventoryStatistics();
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('删除时发生错误');
+                }
+            });
+        }
+    }
+
+    // ==================== 物资相关函数 ====================
+
+    // 打开新增物资模态框
+    function openAddMaterialModal() {
+        $('#material-modal-title').text('新增物资');
+        $('#material-form')[0].reset();
+        $('#material-id').val('');
+        loadCategoriesToSelect();
+        $('#material-modal').removeClass('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 加载分类列表到下拉框
+    function loadCategoriesToSelect() {
+        $.ajax({
+            url: `${API_BASE}/categories`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var categories = result.data;
+                    var select = $('#material-category-id');
+                    // 保留当前选中值
+                    var currentVal = select.val();
+                    select.empty();
+
+                    // 添加一个空选项，允许不选择分类
+                    select.append('<option value="">请选择分类</option>');
+
+                    if (categories && categories.length > 0) {
+                        $.each(categories, function(index, category) {
+                            // 使用分类ID作为value，分类名称作为显示文本
+                            select.append(`<option value="${category.id}">${category.categoryName}</option>`);
+                        });
+                    }
+                    // 恢复之前的选择值（在编辑时）
+                    if (currentVal !== undefined) {
+                        select.val(currentVal);
+                    }
+                }
+            },
+            error: function() {
+                console.log('加载分类列表失败');
+            }
+        });
+    }
+
+    // 加载分类列表到父分类下拉框
+    function loadParentCategories() {
+        $.ajax({
+            url: `${API_BASE}/categories`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var categories = result.data;
+                    var select = $('#category-parent-id');
+                    // 保留原有选项
+                    var currentVal = select.val();
+                    select.empty();
+                    select.append('<option value="">无父分类</option>');
+
+                    if (categories && categories.length > 0) {
+                        $.each(categories, function(index, category) {
+                            // 排除自身作为父分类的选项（在编辑时）
+                            var categoryId = $('#category-id').val();
+                            if (!categoryId || categoryId != category.id) {
+                                select.append(`<option value="${category.id}">${category.categoryName}</option>`);
+                            }
+                        });
+                    }
+                    // 恢复原有选择值
+                    if (currentVal) {
+                        select.val(currentVal);
+                    }
+                }
+            },
+            error: function() {
+                console.log('加载父分类列表失败');
+            }
+        });
+    }
+
+    // 加载物资列表到下拉框
+    function loadMaterialsToSelect() {
+        $.ajax({
+            url: `${API_BASE}/materials`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var materials = result.data;
+                    var select = $('#inventory-material-id');
+                    // 保留原有选项
+                    var currentVal = select.val();
+                    select.empty();
+                    select.append('<option value="">请选择物资</option>');
+
+                    if (materials && materials.length > 0) {
+                        $.each(materials, function(index, material) {
+                            // 修复：使用正确的属性名 materialNo 和 materialName
+                            select.append(`<option value="${material.materialNo}">${material.materialName} (${material.materialNo})</option>`);
+                        });
+                    }
+                    // 恢复原有选择值（在编辑时）
+                    if (currentVal) {
+                        select.val(currentVal);
+                    }
+                }
+            },
+            error: function() {
+                console.log('加载物资列表失败');
+            }
+        });
+    }
+
+    // 加载仓库列表到下拉框
+    function loadWarehousesToSelect() {
+        $.ajax({
+            url: `${API_BASE}/warehouses`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var warehouses = result.data;
+                    var select = $('#inventory-warehouse-id');
+                    // 保留原有选项
+                    var currentVal = select.val();
+                    select.empty();
+                    select.append('<option value="">请选择仓库</option>');
+
+                    if (warehouses && warehouses.length > 0) {
+                        $.each(warehouses, function(index, warehouse) {
+                            // 修复：使用正确的属性名 warehouseNo 和 warehouseName
+                            select.append(`<option value="${warehouse.warehouseNo}">${warehouse.warehouseName} (${warehouse.warehouseNo})</option>`);
+                        });
+                    }
+                    // 恢复原有选择值（在编辑时）
+                    if (currentVal) {
+                        select.val(currentVal);
+                    }
+                }
+            },
+            error: function() {
+                console.log('加载仓库列表失败');
+            }
+        });
+    }
+
+    // 关闭物资模态框
+    function closeMaterialModal() {
+        $('#material-modal').addClass('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 提交物资表单
+    function submitMaterialForm() {
+        // 表单验证
+        var materialNo = $('#material-no').val();
+        var name = $('#material-name').val();
+        var categoryId = $('#material-category-id').val();
+
+        // 添加空值检查
+        if (!materialNo || materialNo.trim() === '') {
+            alert('请输入物资编号');
+            return;
+        }
+
+        if (!name || name.trim() === '') {
+            alert('请输入物资名称');
+            return;
+        }
+
+        // 如果填写了分类ID，验证其有效性
+        if (categoryId && categoryId.trim() !== '') {
+            var categoryIdValue = categoryId.trim();
+            if (isNaN(categoryIdValue) || parseInt(categoryIdValue) <= 0) {
+                alert('请输入有效的分类ID');
+                return;
+            }
+        }
+
+        var formData = {};
+        var id = $('#material-id').val();
+        var now = new Date().toISOString().slice(0, 16);
+
+        // 收集表单数据
+        $('#material-form').serializeArray().forEach(function(field) {
+            if (field.value !== '') {
+                // 尝试转换数字类型
+                if (!isNaN(field.value) && !isNaN(parseFloat(field.value))) {
+                    formData[field.name] = parseFloat(field.value);
+                } else {
+                    formData[field.name] = field.value;
+                }
+            }
+        });
+
+        if (!formData.createTime) {
+            formData.createTime = now;
+        }
+        formData.updateTime = now;
+
+        var url = id ? `${API_BASE}/materials/${id}` : `${API_BASE}/materials`;
+        var method = id ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert(id ? '物资更新成功' : '物资新增成功');
+                    closeMaterialModal();
+                    loadMaterialList(); // 需要重新加载列表
+                } else {
+                    alert((id ? '更新' : '新增') + '失败: ' + result.message);
+                }
+            },
+            error: function(xhr, status, error) {
+                alert((id ? '更新' : '新增') + '时发生错误: ' + error);
+            }
+        });
+    }
+
+    // 编辑物资
+    function editMaterial(id) {
+        $.ajax({
+            url: `${API_BASE}/materials/${id}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var material = result.data;
+                    $('#material-modal-title').text('编辑物资');
+                    $('#material-id').val(material.id);
+                    $('#material-no').val(material.materialNo || '');
+                    $('#material-name').val(material.materialName || '');
+                    $('#material-category-id').val(material.categoryId || ''); // 设置分类ID
+                    $('#material-specification').val(material.specification || '');
+                    $('#material-unit').val(material.unit || '');
+                    $('#material-supplier').val(material.supplier || '');
+                    $('#material-contact-person').val(material.supplierContact || '');
+                    $('#material-safety-stock').val(material.safeStock || '');
+                    $('#material-shelf-life').val(material.shelfLife || '');
+                    $('#material-storage-condition').val(material.storageCondition || '');
+                    $('#material-description').val(material.description || '');
+
+                    // 先加载分类列表，再显示模态框
+                    loadCategoriesToSelect();
+
+                    // 延迟设置选中值，确保下拉列表已加载完成
+                    setTimeout(function() {
+                        $('#material-category-id').val(material.categoryId || '');
+                        $('#material-modal').removeClass('hidden');
+                        document.body.style.overflow = 'hidden';
+                    }, 100);
+                } else {
+                    alert('加载物资信息失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载物资信息时发生错误');
+            }
+        });
+    }
+
+    // 删除物资
+    function deleteMaterial(id) {
+        if (confirm('确定要删除这条物资记录吗？')) {
+            $.ajax({
+                url: `${API_BASE}/materials/${id}`,
+                method: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        alert('删除成功');
+                        loadMaterialList(); // 需要重新加载列表
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('删除时发生错误');
+                }
+            });
+        }
+    }
+
+    // ==================== 分类相关函数 ====================
+
+    // 打开新增分类模态框
+    function openAddCategoryModal() {
+        $('#category-modal-title').text('新增分类');
+        $('#category-form')[0].reset();
+        $('#category-id').val('');
+        loadParentCategories();
+        $('#category-modal').removeClass('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭分类模态框
+    function closeCategoryModal() {
+        $('#category-modal').addClass('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 提交分类表单
+    function submitCategoryForm() {
+        // 表单验证
+        var name = $('#category-name').val().trim();
+
+        if (!name) {
+            alert('请输入分类名称');
+            return;
+        }
+
+        var formData = {};
+        var id = $('#category-id').val();
+        var now = new Date().toISOString().slice(0, 16);
+
+        // 收集表单数据
+        $('#category-form').serializeArray().forEach(function(field) {
+            if (field.value !== '') {
+                // 尝试转换数字类型
+                if (!isNaN(field.value) && !isNaN(parseFloat(field.value))) {
+                    formData[field.name] = parseFloat(field.value);
+                } else {
+                    formData[field.name] = field.value;
+                }
+            }
+        });
+
+        // 处理父分类为空的情况
+        if (!formData.parentId) {
+            formData.parentId = null;
+        }
+
+        if (!formData.createTime) {
+            formData.createTime = now;
+        }
+        formData.updateTime = now;
+
+        var url = id ? `${API_BASE}/categories/${id}` : `${API_BASE}/categories`;
+        var method = id ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert(id ? '分类更新成功' : '分类新增成功');
+                    closeCategoryModal();
+                    loadCategoryList(); // 需要重新加载列表
+                } else {
+                    alert((id ? '更新' : '新增') + '失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert((id ? '更新' : '新增') + '时发生错误');
+            }
+        });
+
+    }
+
+    // 引入起始类功能
+    function importRootCategory() {
+        // 检查是否已存在起始类
+        $.ajax({
+            url: `${API_BASE}/categories`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var categories = result.data;
+                    var hasRootCategory = false;
+
+                    // 检查是否已存在名为"起始类"的分类
+                    if (categories && categories.length > 0) {
+                        for (var i = 0; i < categories.length; i++) {
+                            if (categories[i].categoryName === '起始类') {
+                                hasRootCategory = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (hasRootCategory) {
+                        alert('起始类已存在，无需重复引入');
+                    } else {
+                        // 创建起始类
+                        createRootCategory();
+                    }
+                } else {
+                    alert('检查分类列表失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('检查分类列表时发生错误');
+            }
+        });
+    }
+
+    // 创建起始类
+    function createRootCategory() {
+        var formData = {
+            categoryName: '起始类',
+            parentId: null,
+            description: '所有分类的根节点',
+            sortOrder: 0
+        };
+
+        $.ajax({
+            url: `${API_BASE}/categories`,
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert('起始类创建成功');
+                    loadCategoryList(); // 重新加载分类列表
+                } else {
+                    alert('起始类创建失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('起始类创建时发生错误');
+            }
+        });
+    }
+
+    // 编辑分类
+    function editCategory(id) {
+        $.ajax({
+            url: `${API_BASE}/categories/${id}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var category = result.data;
+                    $('#category-modal-title').text('编辑分类');
+                    $('#category-id').val(category.id);
+                    $('#category-name').val(category.categoryName || '');
+                    $('#category-sort-order').val(category.sortOrder || 0);
+                    $('#category-description').val(category.description || '');
+                    $('#category-create-time').val(category.createTime ? formatDateTimeForInput(category.createTime) : '');
+
+                    loadParentCategories();
+                    setTimeout(function() {
+                        $('#category-parent-id').val(category.parentId || '');
+                    }, 100);
+
+                    $('#category-modal').removeClass('hidden');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    alert('加载分类信息失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载分类信息时发生错误');
+            }
+        });
+    }
+
+    // 删除分类
+    function deleteCategory(id) {
+        if (confirm('确定要删除这条分类记录吗？')) {
+            $.ajax({
+                url: `${API_BASE}/categories/${id}`,
+                method: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        alert('删除成功');
+                        loadCategoryList(); // 需要重新加载列表
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('删除时发生错误');
+                }
+            });
+        }
+    }
+
+    // ==================== 仓库相关函数 ====================
+
+    // 打开新增仓库模态框
+    function openAddWarehouseModal() {
+        $('#warehouse-modal-title').text('新增仓库');
+        $('#warehouse-form')[0].reset();
+        $('#warehouse-id').val('');
+        $('#warehouse-modal').removeClass('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭仓库模态框
+    function closeWarehouseModal() {
+        $('#warehouse-modal').addClass('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 提交仓库表单
+    function submitWarehouseForm() {
+        // 表单验证
+        var warehouseNo = $('#warehouse-no').val().trim();
+        var name = $('#warehouse-name').val().trim();
+
+        if (!warehouseNo) {
+            alert('请输入仓库编号');
+            return;
+        }
+
+        if (!name) {
+            alert('请输入仓库名称');
+            return;
+        }
+
+        var formData = {};
+        var id = $('#warehouse-id').val();
+        var now = new Date().toISOString().slice(0, 16);
+
+        // 收集表单数据
+        $('#warehouse-form').serializeArray().forEach(function(field) {
+            if (field.value !== '') {
+                // 尝试转换数字类型
+                if (!isNaN(field.value) && !isNaN(parseFloat(field.value))) {
+                    formData[field.name] = parseFloat(field.value);
+                } else {
+                    formData[field.name] = field.value;
+                }
+            }
+        });
+        if (!formData.createTime) {
+            formData.createTime = now;
+        }
+        formData.updateTime = now;
+
+        var url = id ? `${API_BASE}/warehouses/${id}` : `${API_BASE}/warehouses`;
+        var method = id ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert(id ? '仓库更新成功' : '仓库新增成功');
+                    closeWarehouseModal();
+                    loadWarehouseList(); // 需要重新加载列表
+                } else {
+                    alert((id ? '更新' : '新增') + '失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert((id ? '更新' : '新增') + '时发生错误');
+            }
+        });
+    }
+
+    // 编辑仓库
+    function editWarehouse(id) {
+        $.ajax({
+            url: `${API_BASE}/warehouses/${id}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var warehouse = result.data;
+                    $('#warehouse-modal-title').text('编辑仓库');
+                    $('#warehouse-id').val(warehouse.id);
+                    $('#warehouse-no').val(warehouse.warehouseNo || '');
+                    $('#warehouse-name').val(warehouse.warehouseName || '');
+                    $('#warehouse-location').val(warehouse.location || '');
+                    $('#warehouse-area').val(warehouse.area || '');
+                    $('#warehouse-administrator').val(warehouse.administrator || '');
+                    $('#warehouse-phone').val(warehouse.phone || '');
+                    $('#warehouse-storage-condition').val(warehouse.storageCondition || '');
+                    $('#warehouse-status').val(warehouse.status || 1);
+
+                    $('#warehouse-modal').removeClass('hidden');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    alert('加载仓库信息失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载仓库信息时发生错误');
+            }
+        });
+    }
+
+    // 删除仓库
+    function deleteWarehouse(id) {
+        if (confirm('确定要删除这条仓库记录吗？')) {
+            $.ajax({
+                url: `${API_BASE}/warehouses/${id}`,
+                method: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        alert('删除成功');
+                        loadWarehouseList(); // 需要重新加载列表
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('删除时发生错误');
+                }
+            });
+        }
+    }
+
+    // ==================== 入库单相关函数 ====================
+
+    // 打开新增入库单模态框
+    function openAddInboundModal() {
+        document.getElementById('inbound-modal-title').textContent = '新增入库单';
+        document.getElementById('inbound-form').reset();
+        document.getElementById('inbound-id').value = '';
+
+        // 加载物资、仓库和操作员列表到下拉框
+        loadMaterialsToSelectById('inbound-material-id');
+        loadWarehousesToSelectById('inbound-warehouse-id');
+        loadOperatorsToSelectById('inbound-operator-id');
+
+        document.getElementById('inbound-modal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭入库单模态框
+    function closeInboundModal() {
+        $('#inbound-modal').addClass('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 提交入库单表单
+    function submitInboundForm() {
+        // 表单验证
+        var orderNo = $('#inbound-order-no').val().trim();
+        var materialId = $('#inbound-material-id').val().trim();
+        var warehouseId = $('#inbound-warehouse-id').val().trim();
+        var quantity = $('#inbound-quantity').val().trim();
+        var unitPrice = $('#inbound-unit-price').val().trim();
+        var inboundTime = $('#inbound-time').val().trim();
+
+        if (!orderNo) {
+            alert('请输入入库单号');
+            return;
+        }
+
+        if (!materialId) {
+            alert('请选择物资');
+            return;
+        }
+
+        if (!warehouseId) {
+            alert('请选择仓库');
+            return;
+        }
+
+        if (!quantity || isNaN(quantity) || parseFloat(quantity) <= 0) {
+            alert('请输入有效的数量');
+            return;
+        }
+
+        if (!unitPrice || isNaN(unitPrice) || parseFloat(unitPrice) < 0) {
+            alert('请输入有效的单价');
+            return;
+        }
+
+        if (!inboundTime) {
+            alert('请选择入库时间');
+            return;
+        }
+
+        var formData = {};
+        var id = $('#inbound-id').val();
+
+        // 收集表单数据
+        $('#inbound-form').serializeArray().forEach(function(field) {
+            if (field.value !== '') {
+                formData[field.name] = field.value;
+            }
+        });
+
+        // 处理特殊字段
+        if (formData.quantity) formData.quantity = parseFloat(formData.quantity);
+        if (formData.unitPrice) formData.unitPrice = parseFloat(formData.unitPrice);
+        if (formData.materialId) formData.materialId = parseInt(formData.materialId);
+        if (formData.warehouseId) formData.warehouseId = parseInt(formData.warehouseId);
+        if (formData.operatorId) formData.operatorId = parseInt(formData.operatorId);
+        if (formData.status) formData.status = parseInt(formData.status);
+
+        // 计算总金额（如果未填写则自动计算）
+        if (!formData.totalAmount && formData.quantity && formData.unitPrice) {
+            formData.totalAmount = parseFloat(formData.quantity) * parseFloat(formData.unitPrice);
+        } else if (formData.totalAmount) {
+            formData.totalAmount = parseFloat(formData.totalAmount);
+        }
+
+        // 发送请求
+        $.ajax({
+            url: id ? `${API_BASE}/inbounds/${id}` : `${API_BASE}/inbounds`,
+            method: id ? 'PUT' : 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert(id ? '入库单更新成功' : '入库单新增成功');
+                    closeInboundModal();
+                    loadInboundList();
+                } else {
+                    alert((id ? '更新' : '新增') + '失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert((id ? '更新' : '新增') + '时发生错误');
+            }
+        });
+    }
+
+    function loadMaterialsToSelectById(selectId) {
+        $.ajax({
+            url: `${API_BASE}/materials`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var materials = result.data;
+                    var select = $(`#${selectId}`);
+                    // 保留原有选项
+                    var currentVal = select.val();
+                    select.empty();
+                    select.append('<option value="">请选择物资</option>');
+
+                    if (materials && materials.length > 0) {
+                        $.each(materials, function(index, material) {
+                            select.append(`<option value="${material.id}">${material.materialName} (${material.materialNo})</option>`);
+                        });
+                    }
+                    // 恢复原有选择值（在编辑时）
+                    if (currentVal) {
+                        select.val(currentVal);
+                    }
+                }
+            },
+            error: function() {
+                console.log('加载物资列表失败');
+            }
+        });
+    }
+
+    // 加载仓库列表到指定的下拉框
+    function loadWarehousesToSelectById(selectId) {
+        $.ajax({
+            url: `${API_BASE}/warehouses`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var warehouses = result.data;
+                    var select = $(`#${selectId}`);
+                    // 保留原有选项
+                    var currentVal = select.val();
+                    select.empty();
+                    select.append('<option value="">请选择仓库</option>');
+
+                    if (warehouses && warehouses.length > 0) {
+                        $.each(warehouses, function(index, warehouse) {
+                            select.append(`<option value="${warehouse.id}">${warehouse.warehouseName} (${warehouse.warehouseNo})</option>`);
+                        });
+                    }
+                    // 恢复原有选择值（在编辑时）
+                    if (currentVal) {
+                        select.val(currentVal);
+                    }
+                }
+            },
+            error: function() {
+                console.log('加载仓库列表失败');
+            }
+        });
+    }
+
+    // 编辑入库单
+    function editInbound(id) {
+        $.ajax({
+            url: `${API_BASE}/inbounds/${id}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var inbound = result.data;
+                    // 安全地设置模态框标题
+                    var modalTitle = document.getElementById('inbound-modal-title');
+                    if (modalTitle) {
+                        modalTitle.textContent = '编辑入库单';
+                    }
+
+                    // 安全地设置各个表单字段
+                    var formFields = {
+                        'inbound-id': inbound.id,
+                        'inbound-order-no': inbound.orderNo,
+                        'inbound-quantity': inbound.quantity,
+                        'inbound-unit-price': inbound.unitPrice,
+                        'inbound-total-price': inbound.totalPrice,
+                        'inbound-supplier': inbound.supplier,
+                        'inbound-remarks': inbound.remarks,
+                        'inbound-status': inbound.status
+                    };
+
+                    Object.keys(formFields).forEach(function(fieldId) {
+                        var element = document.getElementById(fieldId);
+                        if (element) {
+                            element.value = formFields[fieldId] || '';
+                        }
+                    });
+
+                    // 加载下拉列表并设置选中项
+                    loadMaterialsToSelectById('inbound-material-id');
+                    loadWarehousesToSelectById('inbound-warehouse-id');
+                    loadOperatorsToSelectById('inbound-operator-id');
+
+                    // 设置选中的物资、仓库和操作员
+                    setTimeout(() => {
+                        if (document.getElementById('inbound-material-id') && inbound.materialId) {
+                            document.getElementById('inbound-material-id').value = inbound.materialId;
+                        }
+                        if (document.getElementById('inbound-warehouse-id') && inbound.warehouseId) {
+                            document.getElementById('inbound-warehouse-id').value = inbound.warehouseId;
+                        }
+                        if (document.getElementById('inbound-operator-id') && inbound.operatorId) {
+                            document.getElementById('inbound-operator-id').value = inbound.operatorId;
+                        }
+                    }, 100);
+
+                    // 显示模态框
+                    var inboundModal = document.getElementById('inbound-modal');
+                    if (inboundModal) {
+                        inboundModal.classList.remove('hidden');
+                        document.body.style.overflow = 'hidden';
+                    }
+                } else {
+                    alert('加载入库单信息失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载入库单信息时发生错误');
+            }
+        });
+    }
+
+    // 删除入库单
+    function deleteInbound(id) {
+        if (confirm('确定要删除这条入库单记录吗？')) {
+            $.ajax({
+                url: `${API_BASE}/inbounds/${id}`,
+                method: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        alert('删除成功');
+                        loadInboundList(); // 需要重新加载列表
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('删除时发生错误');
+                }
+            });
+        }
+    }
+
+    // ==================== 出库单相关函数 ====================
+
+    // 打开新增出库单模态框
+    function openAddOutboundModal() {
+        document.getElementById('outbound-modal-title').textContent = '新增出库单';
+        document.getElementById('outbound-form').reset();
+        document.getElementById('outbound-id').value = '';
+
+        // 加载物资、仓库和操作员列表到下拉框
+        loadMaterialsToSelectById('outbound-material-id');
+        loadWarehousesToSelectById('outbound-warehouse-id');
+        loadOperatorsToSelectById('outbound-operator-id');
+
+        document.getElementById('outbound-modal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭出库单模态框
+    function closeOutboundModal() {
+        $('#outbound-modal').addClass('hidden');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 提交出库单表单
+    function submitOutboundForm() {
+        // 表单验证
+        var orderNo = $('#outbound-order-no').val().trim();
+        var materialId = $('#outbound-material-id').val().trim();
+        var warehouseId = $('#outbound-warehouse-id').val().trim();
+        var quantity = $('#outbound-quantity').val().trim();
+        var time = $('#outbound-time').val().trim();
+
+        if (!orderNo) {
+            alert('请输入出库单号');
+            return;
+        }
+
+        if (!materialId) {
+            alert('请选择物资');
+            return;
+        }
+
+        if (!warehouseId) {
+            alert('请选择仓库');
+            return;
+        }
+
+        if (!quantity || isNaN(quantity) || parseFloat(quantity) <= 0) {
+            alert('请输入有效的数量');
+            return;
+        }
+
+        if (!time) {
+            alert('请选择时间');
+            return;
+        }
+
+
+        var formData = {};
+        var id = $('#outbound-id').val();
+
+        // 收集表单数据
+        $('#outbound-form').serializeArray().forEach(function(field) {
+            if (field.value !== '') {
+                formData[field.name] = field.value;
+            }
+        });
+
+
+        // 处理特殊字段
+        if (formData.quantity) formData.quantity = parseFloat(formData.quantity);
+        if (formData.materialId) formData.materialId = parseInt(formData.materialId);
+        if (formData.warehouseId) formData.warehouseId = parseInt(formData.warehouseId);
+        if (formData.operatorId) formData.operatorId = parseInt(formData.operatorId);
+        if (formData.status) formData.status = parseInt(formData.status);
+
+
+        // 发送请求
+        $.ajax({
+            url: id ? `${API_BASE}/outbounds/${id}` : `${API_BASE}/outbounds`,
+            method: id ? 'PUT' : 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert(id ? '出库单更新成功' : '出库单新增成功');
+                    closeOutboundModal();
+                    loadOutboundList();
+                } else {
+                    alert((id ? '更新' : '新增') + '失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert((id ? '更新' : '新增') + '时发生错误');
+            }
+        });
+    }
+
+
+
+    // 编辑出库单
+    function editOutbound(id) {
+        $.ajax({
+            url: `${API_BASE}/outbounds/${id}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var outbound = result.data;
+                    // 安全地设置模态框标题
+                    var modalTitle = document.getElementById('outbound-modal-title');
+                    if (modalTitle) {
+                        modalTitle.textContent = '编辑出库单';
+                    }
+
+                    // 安全地设置各个表单字段
+                    var formFields = {
+                        'outbound-id': outbound.id,
+                        'outbound-order-no': outbound.orderNo,
+                        'outbound-quantity': outbound.quantity,
+                        'outbound-purpose': outbound.purpose,
+                        'outbound-recipient': outbound.recipient,
+                        'outbound-time': outbound.time,
+                        'outbound-remarks': outbound.remarks,
+                        'outbound-status': outbound.status
+                    };
+
+                    Object.keys(formFields).forEach(function(fieldId) {
+                        var element = document.getElementById(fieldId);
+                        if (element) {
+                            element.value = formFields[fieldId] || '';
+                        }
+                    });
+
+                    // 加载下拉列表并设置选中项
+                    loadMaterialsToSelectById('outbound-material-id');
+                    loadWarehousesToSelectById('outbound-warehouse-id');
+                    loadOperatorsToSelectById('outbound-operator-id');
+
+                    // 设置选中的物资、仓库和操作员
+                    setTimeout(() => {
+                        if (document.getElementById('outbound-material-id') && outbound.materialId) {
+                            document.getElementById('outbound-material-id').value = outbound.materialId;
+                        }
+                        if (document.getElementById('outbound-warehouse-id') && outbound.warehouseId) {
+                            document.getElementById('outbound-warehouse-id').value = outbound.warehouseId;
+                        }
+                        if (document.getElementById('outbound-operator-id') && outbound.operatorId) {
+                            document.getElementById('outbound-operator-id').value = outbound.operatorId;
+                        }
+                    }, 100);
+
+                    // 显示模态框
+                    var outboundModal = document.getElementById('outbound-modal');
+                    if (outboundModal) {
+                        outboundModal.classList.remove('hidden');
+                        document.body.style.overflow = 'hidden';
+                    }
+                } else {
+                    alert('加载出库单信息失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载出库单信息时发生错误');
+            }
+        });
+    }
+
+    // 删除出库单
+    function deleteOutbound(id) {
+        if (confirm('确定要删除这条出库单记录吗？')) {
+            $.ajax({
+                url: `${API_BASE}/outbounds/${id}`,
+                method: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        alert('删除成功');
+                        loadOutboundList(); // 需要重新加载列表
+                    } else {
+                        alert('删除失败: ' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('删除时发生错误');
+                }
+            });
+        }
+    }
+
+    // 标签页切换功能
+    function showTab(tabName) {
+        // 首先隐藏所有的 tab 内容
+        $('.tab-content').addClass('hidden');
+
+        // 移除所有 tab 按钮的激活状态样式
+        $('.tab-button').removeClass('border-primary text-primary')
+            .addClass('border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300');
+
+        // 显示当前选中的 tab 内容
+        $('#' + tabName + '-tab').removeClass('hidden');
+
+        // 为当前选中的 tab 按钮添加激活状态样式
+        $('button[onclick="showTab(\'' + tabName + '\')"]').removeClass('border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300')
+            .addClass('border-primary text-primary');
+        // 只有当切换到不同标签时才加载数据
+        // if (tabName === 'inventory' && currentTab !== 'inventory') {
+        //     loadInventoryList();
+        // }
+        // 根据标签页名称加载对应的数据列表
+        switch(tabName) {
+            case 'inventory':
+                loadInventoryList();
+                loadInventoryStatistics();
+                break;
+            case 'material':
+                loadMaterialList();
+                break;
+            case 'category':
+                loadCategoryList();
+                break;
+            case 'warehouse':
+                loadWarehouseList();
+                break;
+            case 'inbound':
+                loadInboundList();
+                break;
+            case 'outbound':
+                loadOutboundList();
+                break;
+            default:
+                console.warn('未知的tab名:', tabName);
+        }
+    }
+
+    // ==================== 列表加载函数 ====================
+
+    // 加载库存列表
+    function loadInventoryList() {
+        $.ajax({
+            url: `${API_BASE}/list`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var inventories = result.data;
+                    var tbody = $('#inventory-table-body');
+                    tbody.empty(); // 清空现有数据
+
+                    if (inventories && inventories.length > 0) {
+                        // 获取物资和仓库数据用于名称映射
+                        $.when(
+                            $.ajax({url: `${API_BASE}/materials`, method: 'GET', dataType: 'json'}),
+                            $.ajax({url: `${API_BASE}/warehouses`, method: 'GET', dataType: 'json'})
+                        ).done(function(materialsResult, warehousesResult) {
+                            var materialMap = {};
+                            var warehouseMap = {};
+
+                            // 构建物资ID到名称的映射
+                            if (materialsResult[0].success) {
+                                $.each(materialsResult[0].data, function(index, material) {
+                                    materialMap[material.id] = material.materialName + "(" + material.materialNo + ")";
+                                });
+                            }
+
+                            // 构建仓库ID到名称的映射
+                            if (warehousesResult[0].success) {
+                                $.each(warehousesResult[0].data, function(index, warehouse) {
+                                    warehouseMap[warehouse.id] = warehouse.warehouseName + "(" + warehouse.warehouseNo + ")";
+                                });
+                            }
+
+                            // 渲染库存列表
+                            $.each(inventories, function(index, inventory) {
+                                var materialName = materialMap[inventory.materialId] || '未知物资(' + inventory.materialId + ')';
+                                var warehouseName = warehouseMap[inventory.warehouseId] || '未知仓库(' + inventory.warehouseId + ')';
+//<td class="px-4 py-3">${materialName}</td>
+                                var row = `                            <tr class="table-row-hover">
+
+                                <td class="px-4 py-3">${warehouseName}</td>
+                                <td class="px-4 py-3">${inventory.batchNo || ''}</td>
+                                <td class="px-4 py-3">${inventory.productionDate ? formatDateForInput(inventory.productionDate) : ''}</td>
+                                <td class="px-4 py-3">${inventory.expiryDate ? formatDateForInput(inventory.expiryDate) : ''}</td>
+                                <td class="px-4 py-3">${inventory.quantity || ''}</td>
+                                <td class="px-4 py-3">${inventory.costPrice || ''}</td>
+                                <td class="px-4 py-3">${inventory.totalValue || ''}</td>
+                                <td class="px-4 py-3">${inventory.stockPosition || ''}</td>
+                                <td class="px-4 py-3">${inventory.createTime ? formatDateTimeForInput(inventory.createTime) : ''}</td>
+                                <td class="px-4 py-3">${inventory.updateTime ? formatDateTimeForInput(inventory.updateTime) : ''}</td>
+                                <td class="px-4 py-3">
+                                    <button class="btn btn-secondary btn-sm mr-2" onclick="editInventory(${inventory.id})">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteInventory(${inventory.id})">删除</button>
+                                </td>
+                            </tr>
+                            `;
+                                tbody.append(row);
+                            });
+                        }).fail(function() {
+                            // 如果获取物资或仓库信息失败，回退到原始显示方式
+                            $.each(inventories, function(index, inventory) {
+                                var row = `                            <tr class="table-row-hover">
+                                <td class="px-4 py-3">${inventory.materialId || ''}</td>
+                                <td class="px-4 py-3">${inventory.warehouseId || ''}</td>
+                                <td class="px-4 py-3">${inventory.batchNo || ''}</td>
+                                <td class="px-4 py-3">${inventory.productionDate ? formatDateForInput(inventory.productionDate) : ''}</td>
+                                <td class="px-4 py-3">${inventory.expiryDate ? formatDateForInput(inventory.expiryDate) : ''}</td>
+                                <td class="px-4 py-3">${inventory.quantity || ''}</td>
+                                <td class="px-4 py-3">${inventory.costPrice || ''}</td>
+                                <td class="px-4 py-3">${inventory.totalValue || ''}</td>
+                                <td class="px-4 py-3">${inventory.stockPosition || ''}</td>
+                                <td class="px-4 py-3">${inventory.createTime ? formatDateTimeForInput(inventory.createTime) : ''}</td>
+                                <td class="px-4 py-3">${inventory.updateTime ? formatDateTimeForInput(inventory.updateTime) : ''}</td>
+                                <td class="px-4 py-3">
+                                    <button class="btn btn-secondary btn-sm mr-2" onclick="editInventory(${inventory.id})">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteInventory(${inventory.id})">删除</button>
+                                </td>
+                            </tr>
+                            `;
+                                tbody.append(row);
+                            });
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="12" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('加载库存列表失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载库存列表时发生错误');
+            }
+        });
+    }
+
+    // 加载物资列表
+    function loadMaterialList() {
+        $.ajax({
+            url: `${API_BASE}/materials`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var materials = result.data;
+                    var tbody = $('#material-table-body');
+                    tbody.empty(); // 清空现有数据
+
+                    if (materials && materials.length > 0) {
+                        $.each(materials, function(index, material) {
+                            var row = `
+                            <tr class="table-row-hover">
+                                <td class="px-4 py-3">${material.materialNo || ''}</td>
+                                <td class="px-4 py-3">${material.materialName || ''}</td>
+                                <td class="px-4 py-3">${material.categoryId || ''}</td>
+                                <td class="px-4 py-3">${material.specification || ''}</td>
+                                <td class="px-4 py-3">${material.unit || ''}</td>
+                                <td class="px-4 py-3">${material.supplier || ''}</td>
+                                <td class="px-4 py-3">${material.supplierContact || ''}</td>
+                                <td class="px-4 py-3">${material.safeStock || ''}</td>
+                                <td class="px-4 py-3">${material.shelfLife || ''}</td>
+                                <td class="px-4 py-3">${material.storageCondition || ''}</td>
+                                <td class="px-4 py-3">${material.description || ''}</td>
+                                <td class="px-4 py-3">${material.createTime ? formatDateTimeForInput(material.createTime) : ''}</td>
+                                <td class="px-4 py-3">${material.updateTime ? formatDateTimeForInput(material.updateTime) : ''}</td>
+                                <td class="px-4 py-3">
+                                    <button class="btn btn-secondary btn-sm mr-2" onclick="editMaterial(${material.id})">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteMaterial(${material.id})">删除</button>
+                                </td>
+                            </tr>
+                        `;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="14" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('加载物资列表失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载物资列表时发生错误');
+            }
+        });
+    }
+
+    // 加载分类列表
+    function loadCategoryList() {
+        $.ajax({
+            url: `${API_BASE}/categories`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var categories = result.data;
+                    var tbody = $('#category-table-body');
+                    tbody.empty(); // 清空现有数据
+
+                    if (categories && categories.length > 0) {
+                        // 创建分类ID到名称的映射
+                        var categoryMap = {};
+                        $.each(categories, function(index, category) {
+                            categoryMap[category.id] = category.categoryName;
+                        });
+
+                        $.each(categories, function(index, category) {
+                            var parentName = category.parentId ? (categoryMap[category.parentId] || category.parentId) : '';
+                            var row = `                        <tr class="table-row-hover">
+                            <td class="px-4 py-3">${category.categoryName || ''}</td>
+                            <td class="px-4 py-3">${parentName}</td>
+                            <td class="px-4 py-3">${category.description || ''}</td>
+                            <td class="px-4 py-3">${category.sortOrder || ''}</td>
+                            <td class="px-4 py-3">${category.createTime ? formatDateTimeForInput(category.createTime) : ''}</td>
+                            <td class="px-4 py-3">
+                                <button class="btn btn-secondary btn-sm mr-2" onclick="editCategory(${category.id})">编辑</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteCategory(${category.id})">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="6" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('加载分类列表失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载分类列表时发生错误');
+            }
+        });
+    }
+
+    // 加载仓库列表
+    function loadWarehouseList() {
+        $.ajax({
+            url: `${API_BASE}/warehouses`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var warehouses = result.data;
+                    var tbody = $('#warehouse-table-body');
+                    tbody.empty(); // 清空现有数据
+                    if (warehouses && warehouses.length > 0) {
+                        $.each(warehouses, function(index, warehouse) {
+                            var statusText = warehouse.status == 1 ? '启用' : '停用';
+                            var row = `
+                            <tr class="table-row-hover">
+                                <td class="px-4 py-3">${warehouse.warehouseNo || ''}</td>
+                                <td class="px-4 py-3">${warehouse.warehouseName|| ''}</td>
+                                <td class="px-4 py-3">${warehouse.location || ''}</td>
+                                <td class="px-4 py-3">${warehouse.area || ''}</td>
+                                <td class="px-4 py-3">${warehouse.administrator || ''}</td>
+                                <td class="px-4 py-3">${warehouse.phone || ''}</td>
+                                <td class="px-4 py-3">${warehouse.storageCondition || ''}</td>
+                                <td class="px-4 py-3">${statusText}</td>
+                                <td class="px-4 py-3">${warehouse.createTime ? formatDateTimeForInput(warehouse.createTime) : ''}</td>
+                                <td class="px-4 py-3">${warehouse.updateTime ? formatDateTimeForInput(warehouse.updateTime) : ''}</td>
+                                <td class="px-4 py-3">
+                                    <button class="btn btn-secondary btn-sm mr-2" onclick="editWarehouse(${warehouse.id})">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteWarehouse(${warehouse.id})">删除</button>
+                                </td>
+                            </tr>
+                        `;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="11" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('加载仓库列表失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载仓库列表时发生错误');
+            }
+        });
+    }
+
+    // 加载入库单列表
+    function loadInboundList() {
+        $.ajax({
+            url: `${API_BASE}/inbounds`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var inbounds = result.data;
+                    var tbody = $('#inbound-table-body');
+                    tbody.empty(); // 清空现有数据
+
+                    if (inbounds && inbounds.length > 0) {
+                        $.each(inbounds, function(index, inbound) {
+                            var statusText = inbound.status == 1 ? '已完成' : '待处理';
+                            var row = `
+                            <tr class="table-row-hover">
+                                <td class="px-4 py-3">${inbound.orderNo || ''}</td>
+                                <td class="px-4 py-3">${inbound.warehouseId || ''}</td>
+                                <td class="px-4 py-3">${inbound.materialId || ''}</td>
+                                <td class="px-4 py-3">${inbound.batchNo || ''}</td>
+                                <td class="px-4 py-3">${inbound.quantity || ''}</td>
+                                <td class="px-4 py-3">${inbound.unitPrice || ''}</td>
+                                <td class="px-4 py-3">${inbound.totalAmount || ''}</td>
+                                <td class="px-4 py-3">${inbound.supplier || ''}</td>
+                                <td class="px-4 py-3">${inbound.inboundTime ? formatDateTimeForInput(inbound.inboundTime) : ''}</td>
+                                <td class="px-4 py-3">${inbound.operatorId || ''}</td>
+                                <td class="px-4 py-3">${inbound.remarks || ''}</td>
+                                <td class="px-4 py-3">${statusText}</td>
+                                <td class="px-4 py-3">
+                                    <button class="btn btn-secondary btn-sm mr-2" onclick="editInbound(${inbound.id})">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteInbound(${inbound.id})">删除</button>
+                                </td>
+                            </tr>
+                        `;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="13" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('加载入库单列表失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载入库单列表时发生错误');
+            }
+        });
+    }
+
+    // 加载出库单列表
+    function loadOutboundList() {
+        $.ajax({
+            url: `${API_BASE}/outbounds`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var outbounds = result.data;
+                    var tbody = $('#outbound-table-body');
+                    tbody.empty(); // 清空现有数据
+
+                    if (outbounds && outbounds.length > 0) {
+                        $.each(outbounds, function(index, outbound) {
+                            var statusText = outbound.status == 1 ? '已完成' : '待处理';
+                            var row = `
+                            <tr class="table-row-hover">
+                                <td class="px-4 py-3">${outbound.orderNo || ''}</td>
+                                <td class="px-4 py-3">${outbound.warehouseId || ''}</td>
+                                <td class="px-4 py-3">${outbound.materialId || ''}</td>
+                                <td class="px-4 py-3">${outbound.batchNo || ''}</td>
+                                <td class="px-4 py-3">${outbound.quantity || ''}</td>
+                                <td class="px-4 py-3">${outbound.purpose || ''}</td>
+                                <td class="px-4 py-3">${outbound.recipient || ''}</td>
+                                <td class="px-4 py-3">${outbound.outboundTime ? formatDateTimeForInput(outbound.outboundTime) : ''}</td>
+                                <td class="px-4 py-3">${outbound.operatorId || ''}</td>
+                                <td class="px-4 py-3">${outbound.remarks || ''}</td>
+                                <td class="px-4 py-3">${statusText}</td>
+                                <td class="px-4 py-3">
+                                    <button class="btn btn-secondary btn-sm mr-2" onclick="editOutbound(${outbound.id})">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteOutbound(${outbound.id})">删除</button>
+                                </td>
+                            </tr>
+                        `;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="12" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('加载出库单列表失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('加载出库单列表时发生错误');
+            }
+        });
+    }
+
+    // 加载操作员列表到指定的下拉框
+    async function loadOperatorsToSelectById(selectId) {
+        try {
+            const response = await fetch(`/staff`);
+            if (response.ok) {
+                const staffs = await response.json();
+                const select = document.getElementById(selectId);
+                // 保留原有选项
+                const currentVal = select.value;
+                select.innerHTML = '<option value="">请选择操作员</option>';
+
+                if (staffs && staffs.length > 0) {
+                    staffs.forEach(staff => {
+                        const option = document.createElement('option');
+                        option.value = staff.id;
+                        option.textContent = `${staff.name} (${staff.staffNo})`;
+                        select.appendChild(option);
+                    });
+                }
+                // 恢复原有选择值（在编辑时）
+                if (currentVal) {
+                    select.value = currentVal;
+                }
+            } else {
+                console.log('加载操作员列表失败');
+            }
+        } catch (error) {
+            console.log('加载操作员列表失败');
+        }
+    }
+
+    // 库存搜索功能
+    function searchInventories() {
+        var keyword = $('#search-input').val().trim();
+
+        if (!keyword) {
+            loadInventoryList();
+            return;
+        }
+
+        $.ajax({
+            url: `${API_BASE}/search?keyword=${encodeURIComponent(keyword)}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var inventories = result.data;
+                    var tbody = $('#inventory-table-body');
+                    tbody.empty();
+
+                    if (inventories && inventories.length > 0) {
+                        // 获取物资和仓库数据用于名称映射
+                        $.when(
+                            $.ajax({url: `${API_BASE}/materials`, method: 'GET', dataType: 'json'}),
+                            $.ajax({url: `${API_BASE}/warehouses`, method: 'GET', dataType: 'json'})
+                        ).done(function(materialsResult, warehousesResult) {
+                            var materialMap = {};
+                            var warehouseMap = {};
+
+                            // 构建物资ID到名称的映射
+                            if (materialsResult[0].success) {
+                                $.each(materialsResult[0].data, function(index, material) {
+                                    materialMap[material.id] = material.materialName;
+                                });
+                            }
+
+                            // 构建仓库ID到名称的映射
+                            if (warehousesResult[0].success) {
+                                $.each(warehousesResult[0].data, function(index, warehouse) {
+                                    warehouseMap[warehouse.id] = warehouse.warehouseName;
+                                });
+                            }
+
+                            // 渲染库存列表
+                            $.each(inventories, function(index, inventory) {
+                                var materialName = materialMap[inventory.materialId] || '未知物资(' + inventory.materialId + ')';
+                                var warehouseName = warehouseMap[inventory.warehouseId] || '未知仓库(' + inventory.warehouseId + ')';
+
+                                var row = `
+                            <tr class="table-row-hover">
+                                <td class="px-4 py-3">${inventory.warehouseId || ''}</td>
+                                <td class="px-4 py-3">${inventory.batchNo || ''}</td>
+                                <td class="px-4 py-3">${inventory.productionDate ? formatDate(inventory.productionDate) : ''}</td>
+                                <td class="px-4 py-3">${inventory.expiryDate ? formatDate(inventory.expiryDate) : ''}</td>
+                                <td class="px-4 py-3">${inventory.quantity || 0}</td>
+                                <td class="px-4 py-3">${inventory.costPrice || 0}</td>
+                                <td class="px-4 py-3">${inventory.totalValue || 0}</td>
+                                <td class="px-4 py-3">${inventory.stockPosition || ''}</td>
+                                <td class="px-4 py-3">${inventory.createTime ? formatDateTime(inventory.createTime) : ''}</td>
+                                <td class="px-4 py-3">${inventory.updateTime ? formatDateTime(inventory.updateTime) : ''}</td>
+                                <td class="px-4 py-3">
+                                    <div class="flex space-x-2">
+                                        <button onclick="editInventory(${inventory.id})" class="text-green-600 hover:text-green-800">
+                                            <i class="fa fa-edit"></i>
+                                        </button>
+                                        <button onclick="deleteInventory(${inventory.id})" class="text-red-600 hover:text-red-800">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                                tbody.append(row);
+                            });
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="11" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('搜索失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('搜索时发生错误');
+            }
+        });
+    }
+
+    // 物资搜索功能
+    function searchMaterials() {
+        var keyword = $('#material-search-input').val().trim();
+
+        if (!keyword) {
+            loadMaterialList();
+            return;
+        }
+
+        $.ajax({
+            url: `${API_BASE}/materials/search?keyword=${encodeURIComponent(keyword)}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var materials = result.data;
+                    var tbody = $('#material-table-body');
+                    tbody.empty();
+
+                    if (materials && materials.length > 0) {
+                        $.each(materials, function(index, material) {
+                            var row = `
+                        <tr class="table-row-hover">
+                            <td class="px-4 py-3">${material.materialNo || ''}</td>
+                            <td class="px-4 py-3">${material.materialName || ''}</td>
+                            <td class="px-4 py-3">${material.categoryId || ''}</td>
+                            <td class="px-4 py-3">${material.specification || ''}</td>
+                            <td class="px-4 py-3">${material.unit || ''}</td>
+                            <td class="px-4 py-3">${material.supplier || ''}</td>
+                            <td class="px-4 py-3">${material.supplierContact || ''}</td>
+                            <td class="px-4 py-3">${material.safeStock || ''}</td>
+                            <td class="px-4 py-3">${material.shelfLife || ''}</td>
+                            <td class="px-4 py-3">${material.storageCondition || ''}</td>
+                            <td class="px-4 py-3">${material.description || ''}</td>
+                            <td class="px-4 py-3">${material.createTime ? formatDateTime(material.createTime) : ''}</td>
+                            <td class="px-4 py-3">${material.updateTime ? formatDateTime(material.updateTime) : ''}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex space-x-2">
+                                    <button onclick="editMaterial(${material.id})" class="text-green-600 hover:text-green-800">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteMaterial(${material.id})" class="text-red-600 hover:text-red-800">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="14" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('搜索失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('搜索时发生错误');
+            }
+        });
+    }
+
+    // 物资分类搜索功能
+    function searchCategories() {
+        var keyword = $('#category-search-input').val().trim();
+
+        if (!keyword) {
+            loadCategoryList();
+            return;
+        }
+
+        $.ajax({
+            url: `${API_BASE}/categories/search?keyword=${encodeURIComponent(keyword)}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var categories = result.data;
+                    var tbody = $('#category-table-body');
+                    tbody.empty();
+
+                    if (categories && categories.length > 0) {
+                        $.each(categories, function(index, category) {
+                            var row = `
+                        <tr class="table-row-hover">
+                            <td class="px-4 py-3">${category.categoryName || ''}</td>
+                            <td class="px-4 py-3">${category.parentId || ''}</td>
+                            <td class="px-4 py-3">${category.description || ''}</td>
+                            <td class="px-4 py-3">${category.sortOrder || 0}</td>
+                            <td class="px-4 py-3">${category.createTime ? formatDateTime(category.createTime) : ''}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex space-x-2">
+                                    <button onclick="editCategory(${category.id})" class="text-green-600 hover:text-green-800">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteCategory(${category.id})" class="text-red-600 hover:text-red-800">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="6" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('搜索失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('搜索时发生错误');
+            }
+        });
+    }
+
+    // 仓库搜索功能
+    function searchWarehouses() {
+        var keyword = $('#warehouse-search-input').val().trim();
+
+        if (!keyword) {
+            loadWarehouseList();
+            return;
+        }
+
+        $.ajax({
+            url: `${API_BASE}/warehouses/search?keyword=${encodeURIComponent(keyword)}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var warehouses = result.data;
+                    var tbody = $('#warehouse-table-body');
+                    tbody.empty();
+
+                    if (warehouses && warehouses.length > 0) {
+                        $.each(warehouses, function(index, warehouse) {
+                            var statusBadge = warehouse.status == 1 ?
+                                '<span class="badge badge-success">启用</span>' :
+                                '<span class="badge badge-danger">停用</span>';
+
+                            var row = `
+                        <tr class="table-row-hover">
+                            <td class="px-4 py-3">${warehouse.warehouseNo || ''}</td>
+                            <td class="px-4 py-3">${warehouse.warehouseName || ''}</td>
+                            <td class="px-4 py-3">${warehouse.location || ''}</td>
+                            <td class="px-4 py-3">${warehouse.area || 0}</td>
+                            <td class="px-4 py-3">${warehouse.administrator || ''}</td>
+                            <td class="px-4 py-3">${warehouse.phone || ''}</td>
+                            <td class="px-4 py-3">${warehouse.storageCondition || ''}</td>
+                            <td class="px-4 py-3">${statusBadge}</td>
+                            <td class="px-4 py-3">${warehouse.createTime ? formatDateTime(warehouse.createTime) : ''}</td>
+                            <td class="px-4 py-3">${warehouse.updateTime ? formatDateTime(warehouse.updateTime) : ''}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex space-x-2">
+                                    <button onclick="editWarehouse(${warehouse.id})" class="text-green-600 hover:text-green-800">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteWarehouse(${warehouse.id})" class="text-red-600 hover:text-red-800">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="11" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('搜索失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('搜索时发生错误');
+            }
+        });
+    }
+
+    // 入库单搜索功能
+    function searchInbounds() {
+        var keyword = $('#inbound-search-input').val().trim();
+
+        if (!keyword) {
+            loadInboundList();
+            return;
+        }
+
+        $.ajax({
+            url: `${API_BASE}/inbounds/search?keyword=${encodeURIComponent(keyword)}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var inbounds = result.data;
+                    var tbody = $('#inbound-table-body');
+                    tbody.empty();
+
+                    if (inbounds && inbounds.length > 0) {
+                        $.each(inbounds, function(index, inbound) {
+                            var statusBadge = inbound.status == 1 ?
+                                '<span class="badge badge-success">已完成</span>' :
+                                '<span class="badge badge-warning">待处理</span>';
+
+                            var row = `
+                        <tr class="table-row-hover">
+                            <td class="px-4 py-3">${inbound.orderNo || ''}</td>
+                            <td class="px-4 py-3">${inbound.warehouseId || ''}</td>
+                            <td class="px-4 py-3">${inbound.materialId || ''}</td>
+                            <td class="px-4 py-3">${inbound.batchNo || ''}</td>
+                            <td class="px-4 py-3">${inbound.quantity || 0}</td>
+                            <td class="px-4 py-3">${inbound.unitPrice || 0}</td>
+                            <td class="px-4 py-3">${inbound.totalAmount || 0}</td>
+                            <td class="px-4 py-3">${inbound.supplier || ''}</td>
+                            <td class="px-4 py-3">${inbound.inboundTime ? formatDateTime(inbound.inboundTime) : ''}</td>
+                            <td class="px-4 py-3">${inbound.operatorId || ''}</td>
+                            <td class="px-4 py-3">${inbound.remarks || ''}</td>
+                            <td class="px-4 py-3">${statusBadge}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex space-x-2">
+                                    <button onclick="editInbound(${inbound.id})" class="text-green-600 hover:text-green-800">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteInbound(${inbound.id})" class="text-red-600 hover:text-red-800">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="13" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('搜索失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('搜索时发生错误');
+            }
+        });
+    }
+
+    // 出库单搜索功能
+    function searchOutbounds() {
+        var keyword = $('#outbound-search-input').val().trim();
+
+        if (!keyword) {
+            loadOutboundList();
+            return;
+        }
+
+        $.ajax({
+            url: `${API_BASE}/outbounds/search?keyword=${encodeURIComponent(keyword)}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    var outbounds = result.data;
+                    var tbody = $('#outbound-table-body');
+                    tbody.empty();
+
+                    if (outbounds && outbounds.length > 0) {
+                        $.each(outbounds, function(index, outbound) {
+                            var statusBadge = outbound.status == 1 ?
+                                '<span class="badge badge-success">已完成</span>' :
+                                '<span class="badge badge-warning">待处理</span>';
+
+                            var row = `
+                        <tr class="table-row-hover">
+                            <td class="px-4 py-3">${outbound.orderNo || ''}</td>
+                            <td class="px-4 py-3">${outbound.warehouseId || ''}</td>
+                            <td class="px-4 py-3">${outbound.materialId || ''}</td>
+                            <td class="px-4 py-3">${outbound.batchNo || ''}</td>
+                            <td class="px-4 py-3">${outbound.quantity || 0}</td>
+                            <td class="px-4 py-3">${outbound.purpose || ''}</td>
+                            <td class="px-4 py-3">${outbound.recipient || ''}</td>
+                            <td class="px-4 py-3">${outbound.outboundTime ? formatDateTime(outbound.outboundTime) : ''}</td>
+                            <td class="px-4 py-3">${outbound.operatorId || ''}</td>
+                            <td class="px-4 py-3">${outbound.remarks || ''}</td>
+                            <td class="px-4 py-3">${statusBadge}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex space-x-2">
+                                    <button onclick="editOutbound(${outbound.id})" class="text-green-600 hover:text-green-800">
+                                        <i class="fa fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteOutbound(${outbound.id})" class="text-red-600 hover:text-red-800">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="12" class="px-4 py-3 text-center text-gray-500">暂无数据</td></tr>');
+                    }
+                } else {
+                    alert('搜索失败: ' + result.message);
+                }
+            },
+            error: function() {
+                alert('搜索时发生错误');
+            }
+        });
+    }
+
+    // 辅助函数：格式化日期时间
+    function formatDateTime(dateStr) {
+        if (!dateStr) return '';
+
+        // 处理不同格式的日期字符串
+        var date;
+        if (typeof dateStr === 'number') {
+            // 时间戳
+            date = new Date(dateStr);
+        } else if (dateStr instanceof Date) {
+            date = dateStr;
+        } else {
+            // 字符串格式日期
+            date = new Date(dateStr.replace(' ', 'T'));
+        }
+
+        if (isNaN(date.getTime())) return '';
+
+        var year = date.getFullYear();
+        var month = String(date.getMonth() + 1).padStart(2, '0');
+        var day = String(date.getDate()).padStart(2, '0');
+        var hours = String(date.getHours()).padStart(2, '0');
+        var minutes = String(date.getMinutes()).padStart(2, '0');
+        var seconds = String(date.getSeconds()).padStart(2, '0');
+
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return '';
+
+        // 处理时间戳格式
+        if (typeof dateString === 'number') {
+            const date = new Date(dateString);
+            return date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                String(date.getDate()).padStart(2, '0');
+        }
+
+        // 处理字符串格式的日期
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return ''; // 无效日期
+
+        return date.getFullYear() + '-' +
+            String(date.getMonth() + 1).padStart(2, '0') + '-' +
+            String(date.getDate()).padStart(2, '0');
+    }
+
+
+
+    // 页面加载完成后默认显示库存管理标签
+    $(document).ready(function() {
+        showTab('inventory');
+        loadInventoryStatistics(); // 加载统计信息
+    });
+
+</script>
+</body>
+</html>

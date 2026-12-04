@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能助手 - 大棚管理系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2E7D32', // 深绿色作为主色调
+                        secondary: '#4CAF50', // 中绿色作为辅助色
+                        accent: '#8BC34A', // 浅绿色作为强调色
+                        neutral: '#F5F5F5', // 浅灰色作为中性色
+                        'neutral-dark': '#424242', // 深灰色作为中性深色
+                        'surface': '#FAFAFA',
+                        'on-surface': '#757575'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px 0 rgba(0, 0, 0, 0.05), 0 2px 4px 0 rgba(0, 0, 0, 0.03)',
+                        'card-hover': '0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                        'modal': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+                    },
+                    borderRadius: {
+                        'xl': '0.75rem',
+                        '2xl': '1rem',
+                        '3xl': '1.5rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .transition-all-300 {
+                transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .nav-link {
+                @apply flex items-center p-3 text-gray-700 rounded-xl hover:bg-primary hover:bg-opacity-10 hover:text-primary transition-all-300;
+            }
+
+            .nav-link.active {
+                @apply bg-primary bg-opacity-10 text-primary font-medium;
+            }
+
+            .card {
+                @apply bg-white rounded-2xl shadow-card p-6 transition-all-300 hover:shadow-card-hover;
+            }
+
+            .btn {
+                @apply px-4 py-2.5 rounded-xl font-medium transition-all-300 focus:outline-none focus:ring-2 focus:ring-offset-2 transform hover:-translate-y-0.5;
+            }
+
+            .btn-primary {
+                @apply bg-primary text-white hover:bg-opacity-90 focus:ring-primary shadow-md hover:shadow-lg;
+            }
+
+            .btn-secondary {
+                @apply bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-300;
+            }
+
+            .btn-success {
+                @apply bg-green-500 text-white hover:bg-green-600 focus:ring-green-500 shadow-md hover:shadow-lg;
+            }
+
+            .btn-danger {
+                @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500 shadow-md hover:shadow-lg;
+            }
+
+            .input-field {
+                @apply w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all-300 bg-gray-50 hover:bg-white;
+            }
+
+            .input-field:focus {
+                @apply bg-white shadow-sm;
+            }
+
+            .message-user {
+                @apply bg-primary text-white rounded-2xl rounded-br-none px-4 py-3 max-w-xs md:max-w-md lg:max-w-2xl;
+            }
+
+            .message-ai {
+                @apply bg-gray-100 text-gray-800 rounded-2xl rounded-bl-none px-4 py-3 max-w-xs md:max-w-md lg:max-w-2xl;
+            }
+
+            .typing-indicator {
+                @apply flex space-x-1;
+            }
+
+            .typing-dot {
+                @apply w-2 h-2 bg-gray-400 rounded-full animate-bounce;
+            }
+
+            .typing-dot:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .typing-dot:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+            /* 自定义滚动条样式 */
+            .custom-scrollbar {
+                scrollbar-width: thin;
+                scrollbar-color: #cbd5e0 #f7fafc;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: #f7fafc;
+                border-radius: 3px;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background: #cbd5e0;
+                border-radius: 3px;
+            }
+
+            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+                background: #a0aec0;
+            }
+
+            /* 消息容器优化 */
+            .chat-messages-container {
+                height: 400px;
+                min-height: 400px;
+                max-height: 60vh;
+            }
+
+            /* 消息动画 */
+            .message-fade-in {
+                animation: fadeInUp 0.3s ease-out;
+            }
+
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* 记忆功能指示器 */
+            .memory-indicator {
+                @apply inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800 ml-2;
+            }
+
+            /* 新增美化样式 */
+            .sidebar {
+                @apply bg-gradient-to-b from-white to-gray-50;
+            }
+
+            .top-bar {
+                @apply bg-gradient-to-r from-white to-gray-50;
+            }
+
+            .feature-card {
+                @apply transform transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+            }
+
+            .message-header {
+                @apply flex items-center justify-between mb-1;
+            }
+
+            .message-time {
+                @apply text-xs opacity-70;
+            }
+
+            .context-panel {
+                @apply bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-500 rounded-xl;
+            }
+
+            .search-container {
+                @apply bg-gradient-to-r from-gray-50 to-neutral rounded-2xl p-5 mb-6 border border-gray-100;
+            }
+        }
+    </style>
+</head>
+<body class="bg-surface font-sans">
+<div class="flex h-screen overflow-hidden">
+    <!-- 侧边导航栏 -->
+    <aside class="w-64 bg-white shadow-lg hidden md:block sidebar">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-primary flex items-center">
+                <i class="fa fa-leaf mr-3 text-xl"></i>
+                <span>大棚管理系统</span>
+            </h1>
+        </div>
+        <nav class="p-4 space-y-1 mt-2">
+            <a href="/user" class="nav-link" data-section="dashboard">
+                <i class="fa fa-users w-6 text-lg"></i>
+                <span class="ml-3">员工管理</span>
+            </a>
+            <a href="/farmland/list/page" class="nav-link" data-section="farmland">
+                <i class="fa fa-map-o w-6 text-lg"></i>
+                <span class="ml-3">耕地管理</span>
+            </a>
+            <a href="/fm/fm.do" class="nav-link" data-section="finance">
+                <i class="fa fa-money w-6 text-lg"></i>
+                <span class="ml-3">财务管理</span>
+            </a>
+            <a href="/inventory/list/page" class="nav-link" data-section="inventory">
+                <i class="fa fa-cubes w-6 text-lg"></i>
+                <span class="ml-3">库存管理</span>
+            </a>
+            <a href="/ai/ai.do" class="nav-link active" data-section="ai">
+                <i class="fa fa-robot w-6 text-lg"></i>
+                <span class="ml-3">AI小助手</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 flex flex-col min-h-0">
+        <!-- 顶部状态栏 -->
+        <header class="bg-white shadow-sm flex-shrink-0 top-bar">
+            <div class="flex justify-between items-center p-6">
+                <div class="flex items-center">
+                    <h2 class="text-2xl font-bold text-gray-800">AI智能助手</h2>
+                    <span class="memory-indicator" id="memory-status" title="记忆功能已启用">
+                        <i class="fa fa-brain mr-1"></i>记忆模式
+                    </span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="btn btn-secondary flex items-center" onclick="clearChat()">
+                        <i class="fa fa-trash mr-2"></i>清空对话
+                    </button>
+                    <button class="btn btn-secondary flex items-center" onclick="exportChat()">
+                        <i class="fa fa-download mr-2"></i>导出对话
+                    </button>
+                    <button class="btn btn-secondary flex items-center" onclick="toggleMemoryMode()" id="memory-toggle">
+                        <i class="fa fa-brain mr-2"></i>记忆模式
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 聊天区域 -->
+        <div class="flex-1 flex flex-col p-6 space-y-6 min-h-0">
+            <div class="card flex-1 flex flex-col min-h-0">
+                <div class="mb-5 flex-shrink-0">
+                    <h3 class="text-xl font-semibold">智能农业助手</h3>
+                    <p class="text-on-surface text-sm mt-1">我可以记住我们的对话内容，提供更连贯的咨询服务</p>
+                </div>
+
+                <!-- 上下文记忆面板 -->
+                <div id="context-panel" class="mb-4 p-4 rounded-xl border border-blue-200 context-panel hidden">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-medium text-blue-800">
+                            <i class="fa fa-history mr-1"></i>对话上下文
+                        </span>
+                        <button onclick="hideContextPanel()" class="text-blue-600 hover:text-blue-800">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <div id="context-summary" class="text-xs text-blue-700 mt-2"></div>
+                </div>
+
+                <!-- 消息显示区域 - 优化滚动 -->
+                <div id="chat-messages"
+                     class="chat-messages-container flex-1 overflow-y-auto custom-scrollbar space-y-4 mb-5 p-4 bg-gray-50 rounded-xl">
+                    <!-- 欢迎消息 -->
+                    <div class="flex justify-start message-fade-in">
+                        <div class="message-ai">
+                            <div class="message-header">
+                                <div class="flex items-center">
+                                    <i class="fa fa-robot text-primary mr-2"></i>
+                                    <span class="font-medium">AI助手</span>
+                                    <span class="memory-indicator">记忆模式</span>
+                                </div>
+                                <span class="message-time"></span>
+                            </div>
+                            <p class="mt-1">
+                                您好！我是您的智能农业助手，我可以记住我们的对话内容，提供更连贯的咨询服务。请问有什么我可以帮您的吗？
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 聊天统计信息 -->
+                <div class="flex justify-between items-center text-xs text-on-surface mb-4 flex-shrink-0">
+                    <span id="message-count">消息数: 1</span>
+                    <span id="chat-status">对话状态: 正常</span>
+                    <span id="memory-info">记忆长度: 0</span>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="border-t border-gray-100 pt-5 flex-shrink-0">
+                    <div class="flex space-x-3">
+                        <input type="text" id="user-input" class="input-field" placeholder="请输入您的问题..."
+                               onkeypress="handleKeyPress(event)">
+                        <button class="btn btn-primary" onclick="sendMessage()" id="send-button">
+                            <i class="fa fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="mt-3 text-xs text-on-surface flex justify-between">
+                        <p>提示：我可以记住之前的对话内容，您可以问"刚才说的..."或"继续刚才的话题"</p>
+                        <p id="character-count">0/1000</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能介绍卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 flex-shrink-0">
+                <div class="card feature-card">
+                    <div class="flex items-center mb-4">
+                        <div class="p-3 rounded-xl bg-green-100 text-green-600 mr-4">
+                            <i class="fa fa-seedling text-xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-lg">上下文记忆</h4>
+                    </div>
+                    <p class="text-on-surface">记住对话历史，提供连贯的种植技术咨询和问题解答</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="flex items-center mb-4">
+                        <div class="p-3 rounded-xl bg-blue-100 text-blue-600 mr-4">
+                            <i class="fa fa-history text-xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-lg">连续对话</h4>
+                    </div>
+                    <p class="text-on-surface">支持多轮对话，理解"刚才说的"、"继续"等上下文引用</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="flex items-center mb-4">
+                        <div class="p-3 rounded-xl bg-purple-100 text-purple-600 mr-4">
+                            <i class="fa fa-cogs text-xl"></i>
+                        </div>
+                        <h4 class="font-semibold text-lg">智能关联</h4>
+                    </div>
+                    <p class="text-on-surface">自动关联相关话题，提供更精准的农业管理建议</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // 聊天状态管理 - 增强版，包含记忆功能
+    let chatState = {
+        messageCount: 1,
+        isTyping: false,
+        messages: [],
+        memoryEnabled: true,
+        contextHistory: [],
+        currentTopic: '',
+        userPreferences: {},
+        conversationSummary: ''
+    };
+
+    // 关键词到主题的映射
+    const topicKeywords = {
+        '土壤': '土壤管理',
+        '施肥': '施肥技术',
+        '浇水': '灌溉管理',
+        '病虫害': '病虫害防治',
+        '温度': '环境控制',
+        '湿度': '环境控制',
+        '种植': '种植技术',
+        '作物': '作物管理',
+        '大棚': '大棚管理',
+        '财务': '财务管理',
+        '预算': '财务管理',
+        '成本': '成本分析'
+    };
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', function () {
+        initializeChat();
+        updateMessageCount();
+        setupInputListener();
+        loadChatHistory();
+    });
+
+    // 初始化聊天
+    function initializeChat() {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // 添加欢迎消息到消息记录
+        const welcomeMessage = {
+            type: 'ai',
+            content: '您好！我是您的智能农业助手，我可以记住我们的对话内容，提供更连贯的咨询服务。请问有什么我可以帮您的吗？',
+            timestamp: new Date(),
+            isContext: true
+        };
+
+        chatState.messages.push(welcomeMessage);
+        chatState.contextHistory.push(welcomeMessage);
+    }
+
+    // 设置输入监听
+    function setupInputListener() {
+        const userInput = document.getElementById('user-input');
+        const charCount = document.getElementById('character-count');
+
+        userInput.addEventListener('input', function () {
+            const length = this.value.length;
+            charCount.textContent = `${length}/1000`;
+
+            if (length > 1000) {
+                charCount.className = 'text-red-500';
+            } else if (length > 800) {
+                charCount.className = 'text-orange-500';
+            } else {
+                charCount.className = 'text-on-surface';
+            }
+        });
+    }
+
+    // 发送消息 - 增强版，包含上下文
+    async function sendMessage() {
+        const userInput = document.getElementById('user-input');
+        const message = userInput.value.trim();
+
+        if (!message) return;
+
+        // 输入长度检查
+        if (message.length > 1000) {
+            alert('消息长度不能超过1000个字符');
+            return;
+        }
+
+        // 禁用发送按钮
+        const sendButton = document.getElementById('send-button');
+        sendButton.disabled = true;
+
+        // 分析用户消息，提取上下文信息
+        const contextInfo = analyzeContext(message);
+
+        // 添加用户消息到聊天界面
+        addMessageToChat('user', message, contextInfo);
+        userInput.value = '';
+        document.getElementById('character-count').textContent = '0/1000';
+
+        // 显示AI正在输入的指示器
+        showTypingIndicator();
+
+        try {
+            // 构建包含上下文的请求
+            const requestData = {
+                message: message,
+                context: chatState.memoryEnabled ? getConversationContext() : null,
+                currentTopic: chatState.currentTopic,
+                userPreferences: chatState.userPreferences
+            };
+
+            // 调用后端AI接口
+            const response = await fetch('/ai/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // 移除输入指示器并显示AI回复
+                removeTypingIndicator();
+
+                // 处理AI回复，更新上下文
+                processAIResponse(data.reply, contextInfo);
+            } else {
+                removeTypingIndicator();
+                addMessageToChat('ai', '抱歉，我遇到了一些问题，请稍后再试。');
+            }
+        } catch (error) {
+            console.error('AI请求错误:', error);
+            removeTypingIndicator();
+            addMessageToChat('ai', '网络连接出现问题，请检查网络后重试。');
+        } finally {
+            // 重新启用发送按钮
+            sendButton.disabled = false;
+            userInput.focus();
+        }
+    }
+
+    // 分析用户消息的上下文
+    function analyzeContext(message) {
+        const contextInfo = {
+            refersToPrevious: false,
+            continuesTopic: false,
+            newTopic: false,
+            keywords: [],
+            topic: ''
+        };
+
+        const lowerMessage = message.toLowerCase();
+
+        // 检查是否引用之前的对话
+        const referenceKeywords = ['刚才', '之前', '上面', '前面', '继续', '接着', '然后'];
+        contextInfo.refersToPrevious = referenceKeywords.some(keyword =>
+            lowerMessage.includes(keyword)
+        );
+
+        // 提取关键词
+        contextInfo.keywords = extractKeywords(message);
+
+        // 确定主题
+        contextInfo.topic = determineTopic(contextInfo.keywords);
+
+        // 检查是否是继续当前话题
+        if (chatState.currentTopic && contextInfo.topic === chatState.currentTopic) {
+            contextInfo.continuesTopic = true;
+        } else if (contextInfo.topic) {
+            contextInfo.newTopic = true;
+            chatState.currentTopic = contextInfo.topic;
+        }
+
+        return contextInfo;
+    }
+
+    // 提取关键词
+    function extractKeywords(message) {
+        const keywords = [];
+        for (const [keyword, topic] of Object.entries(topicKeywords)) {
+            if (message.includes(keyword)) {
+                keywords.push(keyword);
+            }
+        }
+        return keywords;
+    }
+
+    // 确定对话主题
+    function determineTopic(keywords) {
+        if (keywords.length === 0) return '';
+
+        // 统计关键词出现次数
+        const topicCount = {};
+        keywords.forEach(keyword => {
+            const topic = topicKeywords[keyword];
+            if (topic) {
+                topicCount[topic] = (topicCount[topic] || 0) + 1;
+            }
+        });
+
+        // 返回出现次数最多的主题
+        return Object.keys(topicCount).reduce((a, b) =>
+            topicCount[a] > topicCount[b] ? a : b, ''
+        );
+    }
+
+    // 获取对话上下文
+    function getConversationContext() {
+        if (!chatState.memoryEnabled || chatState.messages.length <= 1) {
+            return null;
+        }
+
+        // 获取最近的相关消息（最多10条）
+        const recentMessages = chatState.messages
+            .filter(msg => msg.isContext !== false)
+            .slice(-10)
+            .map(msg => ({
+                type: msg.type,
+                content: msg.content,
+                timestamp: msg.timestamp
+            }));
+
+        return {
+            recentMessages: recentMessages,
+            currentTopic: chatState.currentTopic,
+            summary: chatState.conversationSummary,
+            userPreferences: chatState.userPreferences
+        };
+    }
+
+    // 处理AI回复
+    function processAIResponse(reply, contextInfo) {
+        // 添加AI回复到界面
+        addMessageToChat('ai', reply, contextInfo);
+
+        // 更新对话摘要
+        updateConversationSummary(contextInfo, reply);
+
+        // 显示上下文面板（如果引用了之前的对话）
+        if (contextInfo.refersToPrevious || contextInfo.continuesTopic) {
+            showContextPanel(contextInfo);
+        }
+    }
+
+    // 更新对话摘要
+    function updateConversationSummary(contextInfo, reply) {
+        if (contextInfo.newTopic) {
+            chatState.conversationSummary = `当前讨论：${contextInfo.topic}。`;
+        } else if (contextInfo.continuesTopic) {
+            chatState.conversationSummary += ` 继续讨论${contextInfo.topic}的相关内容。`;
+        }
+
+        // 更新记忆信息显示
+        updateMemoryInfo();
+    }
+
+    // 添加消息到聊天界面（增强版）
+    function addMessageToChat(sender, content, contextInfo = {}) {
+        const chatMessages = document.getElementById('chat-messages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} message-fade-in`;
+
+        // 为消息添加唯一ID
+        const messageId = 'msg-' + Date.now();
+        messageDiv.id = messageId;
+
+        // 构建消息内容
+        let messageHeader = '';
+        if (sender === 'user') {
+            messageHeader = `
+                <div class="message-header">
+                    <div class="flex items-center">
+                        <i class="fa fa-user mr-2"></i>
+                        <span class="font-medium">您</span>
+                        ${contextInfo.refersToPrevious ? '<span class="memory-indicator" title="引用之前对话"><i class="fa fa-link mr-1"></i>上下文</span>' : ''}
+                    </div>
+                    <span class="message-time">${new Date().toLocaleTimeString()}</span>
+                </div>
+            `;
+        } else {
+            messageHeader = `
+                <div class="message-header">
+                    <div class="flex items-center">
+                        <i class="fa fa-robot text-primary mr-2"></i>
+                        <span class="font-medium">AI助手</span>
+                        ${chatState.memoryEnabled ? '<span class="memory-indicator" title="记忆功能已启用"><i class="fa fa-brain mr-1"></i>记忆</span>' : ''}
+                    </div>
+                    <span class="message-time">${new Date().toLocaleTimeString()}</span>
+                </div>
+            `;
+        }
+
+        messageDiv.innerHTML = `
+            <div class="${sender === 'user' ? 'message-user' : 'message-ai'}">
+                ${messageHeader}
+                <p class="mt-1 break-words whitespace-pre-wrap">${escapeHtml(content)}</p>
+            </div>
+        `;
+
+        chatMessages.appendChild(messageDiv);
+
+        // 添加到消息记录
+        const messageRecord = {
+            type: sender,
+            content: content,
+            timestamp: new Date(),
+            id: messageId,
+            contextInfo: contextInfo,
+            isContext: true // 默认所有消息都计入上下文
+        };
+
+        chatState.messages.push(messageRecord);
+
+        // 添加到上下文历史（如果启用了记忆功能）
+        if (chatState.memoryEnabled) {
+            chatState.contextHistory.push(messageRecord);
+        }
+
+        // 更新消息计数
+        updateMessageCount();
+
+        // 滚动到底部
+        scrollToBottom();
+
+        // 性能优化：如果消息太多，移除一些旧消息
+        optimizeChatPerformance();
+
+        // 保存聊天记录到本地存储
+        saveChatHistory();
+    }
+
+    // 显示上下文面板
+    function showContextPanel(contextInfo) {
+        const contextPanel = document.getElementById('context-panel');
+        const contextSummary = document.getElementById('context-summary');
+
+        let summaryText = '';
+        if (contextInfo.refersToPrevious) {
+            summaryText = '正在参考之前的对话内容...';
+        } else if (contextInfo.continuesTopic) {
+            summaryText = `继续讨论: ${contextInfo.topic || '当前话题'}`;
+        } else if (contextInfo.newTopic) {
+            summaryText = `新话题: ${contextInfo.topic}`;
+        }
+
+        contextSummary.textContent = summaryText;
+        contextPanel.classList.remove('hidden');
+
+        // 3秒后自动隐藏
+        setTimeout(() => {
+            if (!contextPanel.matches(':hover')) {
+                contextPanel.classList.add('hidden');
+            }
+        }, 5000);
+    }
+
+    // 隐藏上下文面板
+    function hideContextPanel() {
+        const contextPanel = document.getElementById('context-panel');
+        contextPanel.classList.add('hidden');
+    }
+
+    // 切换记忆模式
+    function toggleMemoryMode() {
+        chatState.memoryEnabled = !chatState.memoryEnabled;
+        const toggleButton = document.getElementById('memory-toggle');
+        const memoryStatus = document.getElementById('memory-status');
+
+        if (chatState.memoryEnabled) {
+            toggleButton.innerHTML = '<i class="fa fa-brain mr-2"></i>记忆模式';
+            memoryStatus.innerHTML = '<i class="fa fa-brain mr-1"></i>记忆模式';
+            memoryStatus.title = '记忆功能已启用';
+            showNotification('记忆功能已启用', 'success');
+        } else {
+            toggleButton.innerHTML = '<i class="fa fa-ban mr-2"></i>关闭记忆';
+            memoryStatus.innerHTML = '<i class="fa fa-ban mr-1"></i>记忆关闭';
+            memoryStatus.title = '记忆功能已关闭';
+            showNotification('记忆功能已关闭', 'warning');
+        }
+
+        updateMemoryInfo();
+    }
+
+    // 更新记忆信息显示
+    function updateMemoryInfo() {
+        const memoryInfo = document.getElementById('memory-info');
+        const contextLength = chatState.contextHistory.length;
+
+        if (chatState.memoryEnabled) {
+            memoryInfo.textContent = `记忆长度: ${contextLength}`;
+            memoryInfo.className = 'text-green-500';
+        } else {
+            memoryInfo.textContent = '记忆: 关闭';
+            memoryInfo.className = 'text-on-surface';
+        }
+    }
+
+    // 显示通知
+    function showNotification(message, type = 'info') {
+        // 这里可以添加一个漂亮的Toast通知
+        console.log(`${type}: ${message}`);
+    }
+
+    // 保存聊天记录到本地存储
+    function saveChatHistory() {
+        try {
+            const history = {
+                messages: chatState.messages,
+                contextHistory: chatState.contextHistory,
+                currentTopic: chatState.currentTopic,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('ai_chat_history', JSON.stringify(history));
+        } catch (error) {
+            console.warn('无法保存聊天记录到本地存储:', error);
+        }
+    }
+
+    // 加载聊天记录
+    function loadChatHistory() {
+        try {
+            const saved = localStorage.getItem('ai_chat_history');
+            if (saved) {
+                const history = JSON.parse(saved);
+                // 可以在这里添加加载历史记录的逻辑
+                // 注意：为了避免混淆，我们通常不自动加载，而是让用户选择
+            }
+        } catch (error) {
+            console.warn('无法加载聊天记录:', error);
+        }
+    }
+
+    // 优化聊天性能
+    function optimizeChatPerformance() {
+        const chatMessages = document.getElementById('chat-messages');
+        const messages = chatMessages.children;
+
+        // 如果消息超过50条，移除最早的10条（保留欢迎消息）
+        if (messages.length > 50) {
+            for (let i = 1; i < 11; i++) {
+                if (messages[1]) {
+                    messages[1].remove();
+                    chatState.messages.shift();
+                    // 同时从上下文历史中移除，但保持最近的一些重要消息
+                    if (chatState.contextHistory.length > 20) {
+                        chatState.contextHistory.shift();
+                    }
+                }
+            }
+            updateMessageCount();
+            updateMemoryInfo();
+        }
+    }
+
+    // 滚动到底部
+    function scrollToBottom() {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // 显示输入指示器
+    function showTypingIndicator() {
+        const chatMessages = document.getElementById('chat-messages');
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'flex justify-start';
+        typingDiv.id = 'typing-indicator';
+        typingDiv.innerHTML = `
+            <div class="message-ai">
+                <div class="message-header">
+                    <div class="flex items-center">
+                        <i class="fa fa-robot text-primary mr-2"></i>
+                        <span class="font-medium">AI助手</span>
+                        <span class="memory-indicator">思考中</span>
+                    </div>
+                    <span class="message-time"></span>
+                </div>
+                <div class="typing-indicator mt-1">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(typingDiv);
+        scrollToBottom();
+        chatState.isTyping = true;
+    }
+
+    // 移除输入指示器
+    function removeTypingIndicator() {
+        const typingIndicator = document.getElementById('typing-indicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+            chatState.isTyping = false;
+        }
+    }
+
+    // 更新消息计数
+    function updateMessageCount() {
+        const messageCountElement = document.getElementById('message-count');
+        const totalMessages = chatState.messages.length;
+        messageCountElement.textContent = `消息数: ${totalMessages}`;
+
+        // 更新对话状态
+        const statusElement = document.getElementById('chat-status');
+        if (totalMessages > 40) {
+            statusElement.textContent = '对话状态: 消息较多';
+            statusElement.className = 'text-orange-500';
+        } else if (totalMessages > 20) {
+            statusElement.textContent = '对话状态: 正常';
+            statusElement.className = 'text-green-500';
+        } else {
+            statusElement.textContent = '对话状态: 正常';
+            statusElement.className = 'text-on-surface';
+        }
+
+        updateMemoryInfo();
+    }
+
+    // 处理回车键发送消息
+    function handleKeyPress(event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    }
+
+    // 清空聊天记录
+    function clearChat() {
+        if (!confirm('确定要清空所有聊天记录吗？这将清除所有记忆内容。')) {
+            return;
+        }
+
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.innerHTML = `
+            <div class="flex justify-start message-fade-in">
+                <div class="message-ai">
+                    <div class="message-header">
+                        <div class="flex items-center">
+                            <i class="fa fa-robot text-primary mr-2"></i>
+                            <span class="font-medium">AI助手</span>
+                            <span class="memory-indicator">记忆模式</span>
+                        </div>
+                        <span class="message-time"></span>
+                    </div>
+                    <p class="mt-1">您好！我是您的智能农业助手，我可以记住我们的对话内容，提供更连贯的咨询服务。请问有什么我可以帮您的吗？</p>
+                </div>
+            </div>
+        `;
+
+        // 重置聊天状态
+        chatState.messages = [{
+            type: 'ai',
+            content: '您好！我是您的智能农业助手，我可以记住我们的对话内容，提供更连贯的咨询服务。请问有什么我可以帮您的吗？',
+            timestamp: new Date(),
+            isContext: true
+        }];
+        chatState.contextHistory = [...chatState.messages];
+        chatState.currentTopic = '';
+        chatState.conversationSummary = '';
+
+        updateMessageCount();
+        scrollToBottom();
+
+        // 清除本地存储
+        localStorage.removeItem('ai_chat_history');
+    }
+
+    // 导出对话
+    function exportChat() {
+        if (chatState.messages.length <= 1) {
+            alert('没有可导出的对话内容');
+            return;
+        }
+
+        let exportText = '大棚管理系统 - AI助手对话记录（含上下文记忆）\n';
+        exportText += '导出时间: ' + new Date().toLocaleString() + '\n';
+        exportText += '记忆模式: ' + (chatState.memoryEnabled ? '启用' : '关闭') + '\n';
+        exportText += '当前话题: ' + (chatState.currentTopic || '无') + '\n';
+        exportText += '='.repeat(60) + '\n\n';
+
+        chatState.messages.forEach(msg => {
+            const sender = msg.type === 'user' ? '您' : 'AI助手';
+            const time = msg.timestamp.toLocaleTimeString();
+            const contextNote = msg.contextInfo && msg.contextInfo.refersToPrevious ? ' [引用上下文]' : '';
+            exportText += `[${time}] ${sender}${contextNote}:\n`;
+            exportText += msg.content + '\n\n';
+        });
+
+        // 添加上下文摘要
+        exportText += '\n' + '='.repeat(60) + '\n';
+        exportText += '对话上下文摘要:\n';
+        exportText += '- 主要话题: ' + (chatState.currentTopic || '未确定') + '\n';
+        exportText += '- 记忆消息数: ' + chatState.contextHistory.length + '\n';
+        exportText += '- 对话摘要: ' + chatState.conversationSummary + '\n';
+
+        const blob = new Blob([exportText], {type: 'text/plain;charset=utf-8'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `AI助手对话记录_${new Date().toISOString().split('T')[0]}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // HTML转义函数
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+
+</body>
+</html>

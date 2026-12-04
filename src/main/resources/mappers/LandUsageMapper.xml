@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.mapper.LandUsageMapper">
+
+    <resultMap id="LandUsageResultMap" type="org.example.pojo.LandUsage">
+        <id property="id" column="id"/>
+        <result property="farmlandId" column="farmland_id"/>
+        <result property="cropId" column="crop_id"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="usedArea" column="used_area"/>
+        <result property="plantingDensity" column="planting_density"/>
+        <result property="fertilizerUsed" column="fertilizer_used"/>
+        <result property="pesticideUsed" column="pesticide_used"/>
+        <result property="yield" column="yield"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <!-- 关联字段 -->
+        <result property="farmlandName" column="farmland_name"/>
+        <result property="cropName" column="crop_name"/>
+    </resultMap>
+
+    <select id="findByFarmlandId" resultMap="LandUsageResultMap" resultType="org.example.pojo.LandUsage"
+            parameterType="Long">
+        SELECT *
+        FROM land_usage
+        WHERE farmland_id = #{farmlandId}
+    </select>
+
+    <select id="findById" resultMap="LandUsageResultMap" resultType="org.example.pojo.LandUsage" parameterType="Long">
+        SELECT *
+        FROM land_usage
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="org.example.pojo.LandUsage" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO land_usage (farmland_id, crop_id, start_date, end_date, used_area,
+                                planting_density, fertilizer_used, pesticide_used, yield, status)
+        VALUES (#{farmlandId}, #{cropId}, #{startDate}, #{endDate}, #{usedArea},
+                #{plantingDensity}, #{fertilizerUsed}, #{pesticideUsed}, #{yield}, #{status})
+    </insert>
+
+    <update id="update" parameterType="org.example.pojo.LandUsage">
+        UPDATE land_usage
+        SET crop_id          = #{cropId},
+            start_date       = #{startDate},
+            end_date         = #{endDate},
+            used_area        = #{usedArea},
+            planting_density = #{plantingDensity},
+            fertilizer_used  = #{fertilizerUsed},
+            pesticide_used   = #{pesticideUsed},
+            yield            = #{yield},
+            status           = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE
+        FROM land_usage
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

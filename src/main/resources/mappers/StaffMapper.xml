@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.mapper.StaffMapper">
+
+    <resultMap id="StaffResultMap" type="org.example.pojo.Staff">
+        <id property="id" column="id"/>
+        <result property="staffNo" column="staff_no"/>
+        <result property="name" column="name"/>
+        <result property="gender" column="gender"/>
+        <result property="phone" column="phone"/>
+        <result property="idCard" column="id_card"/>
+        <result property="position" column="position"/>
+        <result property="department" column="department"/>
+        <result property="hireDate" column="hire_date"/>
+        <result property="salary" column="salary"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <insert id="insert">
+        INSERT INTO staff(id, staff_no, name, gender, phone, id_card, position, department, hire_date, salary, status,
+                          create_time, update_time)
+        VALUES (#{id}, #{staffNo}, #{name}, #{gender}, #{phone}, #{idCard}, #{position}, #{department}, #{hireDate},
+                #{salary}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 文件: D:\项目\ssm\src\main\resources\mappers\StaffMapper.xml -->
+
+    <update id="update">
+        UPDATE staff
+        <set>
+            name = #{name},
+            gender = #{gender},
+            phone = #{phone},
+            id_card = #{idCard},
+            position = #{position},
+            department = #{department},
+            hire_date = #{hireDate},
+            salary = #{salary},
+            status = #{status},
+            update_time = #{updateTime}
+        </set>
+        WHERE staff_no = #{staffNo}
+    </update>
+
+
+    <delete id="delete">
+        DELETE
+        FROM staff
+        WHERE staff_no = #{staffNo}
+    </delete>
+
+    <select id="selectByStaffNo" parameterType="string" resultMap="StaffResultMap">
+        SELECT *
+        FROM staff
+        WHERE staff_no = #{staffNo}
+    </select>
+
+    <select id="selectByPosition" resultType="org.example.pojo.Staff">
+        SELECT *
+        FROM staff
+        WHERE position = #{position}
+    </select>
+
+    <select id="selectAll" resultType="org.example.pojo.Staff">
+        SELECT *
+        FROM staff
+    </select>
+
+    <select id="selectByDepartment" resultType="org.example.pojo.Staff">
+        SELECT *
+        FROM staff
+        WHERE department = #{department}
+    </select>
+
+</mapper>

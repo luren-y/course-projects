@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>耕地管理 - 大棚管理系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2E7D32', // 深绿色作为主色调
+                        secondary: '#4CAF50', // 中绿色作为辅助色
+                        accent: '#8BC34A', // 浅绿色作为强调色
+                        neutral: '#F5F5F5', // 浅灰色作为中性色
+                        'neutral-dark': '#424242', // 深灰色作为中性深色
+                        'surface': '#FAFAFA',
+                        'on-surface': '#757575'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px 0 rgba(0, 0, 0, 0.05), 0 2px 4px 0 rgba(0, 0, 0, 0.03)',
+                        'card-hover': '0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                        'modal': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+                    },
+                    borderRadius: {
+                        'xl': '0.75rem',
+                        '2xl': '1rem',
+                        '3xl': '1.5rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .transition-all-300 {
+                transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .nav-link {
+                @apply flex items-center p-3 text-gray-700 rounded-xl hover:bg-primary hover:bg-opacity-10 hover:text-primary transition-all-300;
+            }
+
+            .nav-link.active {
+                @apply bg-primary bg-opacity-10 text-primary font-medium;
+            }
+
+            .card {
+                @apply bg-white rounded-2xl shadow-card p-6 transition-all-300 hover:shadow-card-hover;
+            }
+
+            .btn {
+                @apply px-4 py-2.5 rounded-xl font-medium transition-all-300 focus:outline-none focus:ring-2 focus:ring-offset-2 transform hover:-translate-y-0.5;
+            }
+
+            .btn-primary {
+                @apply bg-primary text-white hover:bg-opacity-90 focus:ring-primary shadow-md hover:shadow-lg;
+            }
+
+            .btn-secondary {
+                @apply bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-300;
+            }
+
+            .btn-success {
+                @apply bg-green-500 text-white hover:bg-green-600 focus:ring-green-500 shadow-md hover:shadow-lg;
+            }
+
+            .btn-danger {
+                @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500 shadow-md hover:shadow-lg;
+            }
+
+            .input-field {
+                @apply w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all-300 bg-gray-50 hover:bg-white;
+            }
+
+            .input-field:focus {
+                @apply bg-white shadow-sm;
+            }
+
+            .table-row-hover {
+                @apply hover:bg-gray-50 transition-all-300;
+            }
+
+            .badge {
+                @apply px-3 py-1 text-xs font-medium rounded-full inline-flex items-center;
+            }
+
+            .badge-success {
+                @apply bg-green-100 text-green-800;
+            }
+
+            .badge-warning {
+                @apply bg-yellow-100 text-yellow-800;
+            }
+
+            .badge-danger {
+                @apply bg-red-100 text-red-800;
+            }
+
+            .table-header {
+                @apply px-4 py-3.5 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider;
+            }
+
+            .table-cell {
+                @apply px-4 py-4 text-sm text-gray-700 whitespace-nowrap;
+            }
+
+            .search-container {
+                @apply bg-gradient-to-r from-gray-50 to-neutral rounded-2xl p-5 mb-6 border border-gray-100;
+            }
+        }
+    </style>
+</head>
+<body class="bg-surface font-sans">
+<div class="flex h-screen overflow-hidden">
+    <!-- 侧边导航栏 -->
+    <aside class="w-64 bg-white shadow-lg hidden md:block">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-primary flex items-center">
+                <i class="fa fa-leaf mr-3 text-xl"></i>
+                <span>大棚管理系统</span>
+            </h1>
+        </div>
+        <nav class="p-4 space-y-1 mt-2">
+            <a href="/user" class="nav-link" data-section="dashboard">
+                <i class="fa fa-users w-6 text-lg"></i>
+                <span class="ml-3">员工管理</span>
+            </a>
+            <a href="/farmland/list/page" class="nav-link active" data-section="farmland">
+                <i class="fa fa-map-o w-6 text-lg"></i>
+                <span class="ml-3">耕地管理</span>
+            </a>
+            <a href="/fm/fm.do" class="nav-link" data-section="finance">
+                <i class="fa fa-money w-6 text-lg"></i>
+                <span class="ml-3">财务管理</span>
+            </a>
+            <a href="/inventory/list/page" class="nav-link" data-section="inventory">
+                <i class="fa fa-cubes w-6 text-lg"></i>
+                <span class="ml-3">库存管理</span>
+            </a>
+            <a href="/ai/ai.do" class="nav-link" data-section="ai">
+                <i class="fa fa-robot w-6 text-lg"></i>
+                <span class="ml-3">AI小助手</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 overflow-y-auto">
+        <!-- 顶部状态栏 -->
+        <header class="bg-white shadow-sm">
+            <div class="flex justify-between items-center p-6">
+                <div class="flex items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" id="page-title">耕地管理</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="btn btn-primary flex items-center" onclick="openAddFarmlandModal()">
+                        <i class="fa fa-plus mr-2"></i>新增耕地
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 耕地管理内容 -->
+        <div class="p-6 space-y-6" id="farmland-content">
+            <!-- 统计卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-green-100 text-green-600 mr-4">
+                            <i class="fa fa-map-o text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">总耕地数量</p>
+                            <h3 class="text-2xl font-bold" id="total-farmlands">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-blue-100 text-blue-600 mr-4">
+                            <i class="fa fa-area-chart text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">总面积</p>
+                            <h3 class="text-2xl font-bold" id="total-area">0 亩</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-yellow-100 text-yellow-600 mr-4">
+                            <i class="fa fa-leaf text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">已耕种面积</p>
+                            <h3 class="text-2xl font-bold" id="cultivated-area">0 亩</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-purple-100 text-purple-600 mr-4">
+                            <i class="fa fa-tint text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">具备灌溉设施</p>
+                            <h3 class="text-2xl font-bold" id="irrigation-count">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 耕地列表 -->
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold">耕地列表</h3>
+                    <div class="flex space-x-2">
+                        <input type="text" id="search-input" placeholder="耕地编号/名称" class="input-field w-64">
+                        <button class="btn btn-success flex items-center justify-center" onclick="searchFarmlands()">
+                            <i class="fa fa-search mr-2"></i>搜索
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-gray-100">
+                    <table class="w-full table-auto">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="table-header">耕地编号</th>
+                            <th class="table-header">耕地名称</th>
+                            <th class="table-header">位置</th>
+                            <th class="table-header">总面积</th>
+                            <th class="table-header">已耕种</th>
+                            <th class="table-header">土壤类型</th>
+                            <th class="table-header">pH值</th>
+                            <th class="table-header">灌溉设施</th>
+                            <th class="table-header">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="farmland-table-body" class="divide-y divide-gray-100">
+                        <tr>
+                            <td colspan="10" class="px-4 py-12 text-center text-gray-500">暂无数据</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-6 flex justify-between items-center">
+                    <div class="text-sm text-on-surface" id="table-info">显示 0 条记录</div>
+                    <div class="flex space-x-2" id="pagination">
+                        <!-- 分页控件 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 耕地模态框 -->
+<div id="farmland-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 backdrop-blur-sm">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-2xl transform transition-all scale-95 opacity-0 animate-fade-in-up">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold" id="modal-title">新增耕地</h3>
+                <button onclick="closeFarmlandModal()" class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i class="fa fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="farmland-form" class="p-6 space-y-5">
+                <input type="hidden" id="farmland-id" name="id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">耕地编号 <span class="text-red-500">*</span></label>
+                        <input type="text" id="farmland-no" name="farmlandNo" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">耕地名称 <span class="text-red-500">*</span></label>
+                        <input type="text" id="farmland-name" name="name" class="input-field" required>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">位置</label>
+                        <input type="text" id="location" name="location" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">总面积(亩) <span class="text-red-500">*</span></label>
+                        <input type="number" id="total-area-input" name="totalArea" class="input-field" step="0.01" required>
+                    </div>
+                    <div style="display: none">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">已耕种面积(亩)</label>
+                        <input type="number" id="cultivated-area-input" name="cultivatedArea" class="input-field" step="0.01" value="0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">土壤类型</label>
+                        <select id="soil-type" name="soilType" class="input-field">
+                            <option value="沙土">沙土</option>
+                            <option value="壤土">壤土</option>
+                            <option value="黏土">黏土</option>
+                            <option value="砂壤土">砂壤土</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">pH值</label>
+                        <input type="number" id="ph-value" name="phValue" class="input-field" step="0.1" min="0" max="14" value="7.0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">有机质含量(%)</label>
+                        <input type="number" id="organic-matter" name="organicMatter" class="input-field" step="0.01" min="0" value="0.01">
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="irrigation-facility" name="irrigationFacility" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                        <label for="irrigation-facility" class="ml-2 block text-sm text-gray-700">具备灌溉设施</label>
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 p-6 border-t border-gray-100">
+                <button type="button" class="btn btn-secondary px-5" onclick="closeFarmlandModal()">取消</button>
+                <button type="button" class="btn btn-primary px-5" onclick="submitFarmlandForm()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 耕地详细信息模态框 -->
+<div id="farmland-detail-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 backdrop-blur-sm">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-4xl transform transition-all scale-95 opacity-0 animate-fade-in-up">
+            <input type="hidden" id="current-farmland-id">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold">耕地详细信息</h3>
+                <button onclick="closeDetailModal()" class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i class="fa fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+                <!-- 基本信息区域 -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">基本信息</h4>
+                    <div id="basic-info-content"></div>
+                </div>
+
+                <!-- 土地使用情况区域 -->
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-semibold">土地使用情况</h4>
+                        <button class="btn btn-primary text-sm flex items-center" onclick="openAddLandUsageModal()">
+                            <i class="fa fa-plus mr-1"></i>新增
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded-lg border border-gray-100">
+                        <table class="w-full table-auto">
+                            <thead class="bg-gray-50">
+                            <tr>
+                                <th class="table-header">作物名称</th>
+                                <th class="table-header">种植面积</th>
+                                <th class="table-header">种植时间</th>
+                                <th class="table-header">收获时间</th>
+                                <th class="table-header">产量</th>
+                                <th class="table-header">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="landusage-table-body" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="6" class="px-4 py-12 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 土壤检测数据区域 -->
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-semibold">土壤检测数据</h4>
+                        <button class="btn btn-primary text-sm flex items-center" onclick="openAddSoilTestModal()">
+                            <i class="fa fa-plus mr-1"></i>新增
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto rounded-lg border border-gray-100">
+                        <table class="w-full table-auto">
+                            <thead class="bg-gray-50">
+                            <tr>
+                                <th class="table-header">检测日期</th>
+                                <th class="table-header">检测员</th>
+                                <th class="table-header">pH值</th>
+                                <th class="table-header">氮含量</th>
+                                <th class="table-header">磷含量</th>
+                                <th class="table-header">钾含量</th>
+                                <th class="table-header">有机质</th>
+                                <th class="table-header">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="soiltest-table-body" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="8" class="px-4 py-12 text-center text-gray-500">暂无数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end p-6 border-t border-gray-100">
+                <button class="btn btn-secondary px-5" onclick="closeDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 土地使用情况模态框 -->
+<div id="landusage-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 backdrop-blur-sm">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-2xl transform transition-all scale-95 opacity-0 animate-fade-in-up">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold" id="landusage-modal-title">土地使用情况</h3>
+                <button onclick="closeLandUsageModal()" class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i class="fa fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="landusage-form" class="p-6 space-y-5">
+                <input type="hidden" id="landusage-id" name="id">
+                <input type="hidden" id="landusage-farmland-id" name="farmlandId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">作物 <span class="text-red-500">*</span></label>
+                        <select id="landusage-crop-id" name="cropId" class="input-field" required>
+                            <option value="">请选择作物</option>
+                            <option value="1">水稻</option>
+                            <option value="2">小麦</option>
+                            <option value="3">玉米</option>
+                            <option value="4">大豆</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">种植面积(亩) <span class="text-red-500">*</span></label>
+                        <input type="number" id="landusage-used-area" name="usedArea" class="input-field" step="0.01" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">种植时间 <span class="text-red-500">*</span></label>
+                        <input type="date" id="landusage-start-date" name="startDate" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">收获时间</label>
+                        <input type="date" id="landusage-end-date" name="endDate" class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">种植密度(株/亩)</label>
+                        <input type="number" id="landusage-planting-density" name="plantingDensity" class="input-field" step="0.01">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">肥料用量(kg)</label>
+                        <input type="number" id="landusage-fertilizer-used" name="fertilizerUsed" class="input-field" step="0.01">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">农药用量(kg)</label>
+                        <input type="number" id="landusage-pesticide-used" name="pesticideUsed" class="input-field" step="0.01">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">产量(kg)</label>
+                        <input type="number" id="landusage-yield" name="yield" class="input-field" step="0.01">
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 p-6 border-t border-gray-100">
+                <button type="button" class="btn btn-secondary px-5" onclick="closeLandUsageModal()">取消</button>
+                <button type="button" class="btn btn-primary px-5" onclick="submitLandUsageForm()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 土壤检测数据模态框 -->
+<div id="soiltest-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 backdrop-blur-sm">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-2xl transform transition-all scale-95 opacity-0 animate-fade-in-up">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold" id="soiltest-modal-title">土壤检测数据</h3>
+                <button onclick="closeSoilTestModal()" class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i class="fa fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="soiltest-form" class="p-6 space-y-5">
+                <input type="hidden" id="soiltest-id" name="id">
+                <input type="hidden" id="soiltest-farmland-id" name="farmlandId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">检测日期 <span class="text-red-500">*</span></label>
+                        <input type="date" id="soiltest-test-date" name="testDate" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">检测员 <span class="text-red-500">*</span></label>
+                        <input type="text" id="soiltest-tester" name="tester" class="input-field" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">pH值 <span class="text-red-500">*</span></label>
+                        <input type="number" id="soiltest-ph-value" name="phValue" class="input-field" step="0.1" min="0" max="14" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">氮含量(mg/kg)</label>
+                        <input type="number" id="soiltest-nitrogen" name="nitrogen" class="input-field" step="0.01">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">磷含量(mg/kg)</label>
+                        <input type="number" id="soiltest-phosphorus" name="phosphorus" class="input-field" step="0.01">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">钾含量(mg/kg)</label>
+                        <input type="number" id="soiltest-potassium" name="potassium" class="input-field" step="0.01">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">有机质含量(%)</label>
+                        <input type="number" id="soiltest-organic-matter" name="organicMatter" class="input-field" step="0.01">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">建议</label>
+                        <textarea id="soiltest-recommendations" name="recommendations" class="input-field" rows="2"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">检测报告</label>
+                        <textarea id="soiltest-test-report" name="testReport" class="input-field" rows="3"></textarea>
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 p-6 border-t border-gray-100">
+                <button type="button" class="btn btn-secondary px-5" onclick="closeSoilTestModal()">取消</button>
+                <button type="button" class="btn btn-primary px-5" onclick="submitSoilTestForm()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 分页相关变量
+    let currentPage = 1; // 当前页码
+    let pageSize = 10;   // 每页显示条数
+    let totalData = [];  // 全部数据
+    let totalPages = 0;  // 总页数
+    let originalData = []; // 保存原始数据用于搜索重置
+
+    $(document).ready(function() {
+        // 页面加载时获取耕地列表
+        loadFarmlandList();
+
+        // 搜索功能
+        $('#search-input').on('keypress', function(e) {
+            if (e.which === 13) { // 回车键
+                searchFarmlands();
+            }
+        });
+
+        // 添加模态框点击背景关闭功能
+        document.querySelectorAll('.fixed.inset-0').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    const modalContent = this.querySelector('.transform');
+                    modalContent.classList.remove('scale-100', 'opacity-100');
+                    modalContent.classList.add('scale-95', 'opacity-0');
+
+                    setTimeout(() => {
+                        this.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }, 300);
+                }
+            });
+        });
+    });
+
+    // 加载耕地列表
+    function loadFarmlandList() {
+        $.ajax({
+            url: '/farmland/list',
+            method: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                totalData = data;
+                originalData = [...data]; // 保存原始数据
+                totalPages = Math.ceil(totalData.length / pageSize);
+                currentPage = 1;
+                renderPagination(); // 渲染分页控件（会根据总页数决定是否显示）
+                renderCurrentPageData(); // 渲染当前页数据
+                updateStatistics(data);
+            },
+            error: function() {
+                alert('加载耕地列表失败');
+            }
+        });
+    }
+
+    // 渲染当前页数据
+    function renderCurrentPageData() {
+        // 如果总数据量小于等于10，直接显示全部数据
+        if (totalData.length <= pageSize) {
+            renderFarmlandTable(totalData);
+            $('#table-info').text(`显示 1-${totalData.length} 条，共 ${totalData.length} 条记录`);
+            return;
+        }
+
+        // 否则按分页处理
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, totalData.length);
+        const currentData = totalData.slice(startIndex, endIndex);
+
+        renderFarmlandTable(currentData);
+        $('#table-info').text(`显示 ${startIndex + 1}-${endIndex} 条，共 ${totalData.length} 条记录`);
+    }
+
+    // 渲染分页控件
+    function renderPagination() {
+        const paginationContainer = $('#pagination');
+        paginationContainer.empty();
+
+        // 只有当总数据量大于10时才显示分页控件
+        if (totalData.length <= pageSize) {
+            return;
+        }
+
+        // 上一页按钮
+        const prevBtn = $(`
+            <button class="btn btn-secondary px-3 py-1 ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}"
+                    onclick="${currentPage > 1 ? 'prevPage()' : ''}">
+                <i class="fa fa-chevron-left"></i>
+            </button>
+        `);
+        paginationContainer.append(prevBtn);
+
+        // 页码按钮（最多显示5个页码）
+        const showPageCount = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(showPageCount / 2));
+        let endPage = Math.min(totalPages, startPage + showPageCount - 1);
+
+        // 调整起始页码，确保显示足够的页码
+        if (endPage - startPage < showPageCount - 1) {
+            startPage = Math.max(1, endPage - showPageCount + 1);
+        }
+
+        // 第一页按钮
+        if (startPage > 1) {
+            paginationContainer.append(`
+                <button class="btn btn-secondary px-3 py-1" onclick="goToPage(1)">1</button>
+            `);
+            if (startPage > 2) {
+                paginationContainer.append(`<span class="px-2">...</span>`);
+            }
+        }
+
+        // 中间页码
+        for (let i = startPage; i <= endPage; i++) {
+            paginationContainer.append(`
+                <button class="btn ${i === currentPage ? 'btn-primary' : 'btn-secondary'} px-3 py-1"
+                        onclick="goToPage(${i})">${i}</button>
+            `);
+        }
+
+        // 最后一页按钮
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                paginationContainer.append(`<span class="px-2">...</span>`);
+            }
+            paginationContainer.append(`
+                <button class="btn btn-secondary px-3 py-1" onclick="goToPage(${totalPages})">${totalPages}</button>
+            `);
+        }
+
+        // 下一页按钮
+        const nextBtn = $(`
+            <button class="btn btn-secondary px-3 py-1 ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}"
+                    onclick="${currentPage < totalPages ? 'nextPage()' : ''}">
+                <i class="fa fa-chevron-right"></i>
+            </button>
+        `);
+        paginationContainer.append(nextBtn);
+    }
+
+    // 上一页
+    function prevPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            renderCurrentPageData();
+            renderPagination();
+        }
+    }
+
+    // 下一页
+    function nextPage() {
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderCurrentPageData();
+            renderPagination();
+        }
+    }
+
+    // 跳转到指定页
+    function goToPage(page) {
+        if (page >= 1 && page <= totalPages) {
+            currentPage = page;
+            renderCurrentPageData();
+            renderPagination();
+        }
+    }
+
+
+
+
+
+    // 渲染耕地表格
+    function renderFarmlandTable(data) {
+        var tbody = $('#farmland-table-body');
+        tbody.empty();
+
+        if (data.length === 0) {
+            tbody.append('<tr><td colspan="10" class="px-4 py-12 text-center text-gray-500">暂无数据</td></tr>');
+            $('#table-info').text('显示 0 条记录');
+            return;
+        }
+
+        $.each(data, function(index, farmland) {
+            var irrigation = farmland.irrigationFacility ?
+                '<span class="badge badge-success">有</span>' :
+                '<span class="badge bg-gray-100 text-gray-800">无</span>';
+
+            var row = '<tr class="table-row-hover">' +
+                '<td class="table-cell font-medium">' + (farmland.farmlandNo || '') + '</td>' +
+                '<td class="table-cell">' + (farmland.name || '') + '</td>' +
+                '<td class="table-cell">' + (farmland.location || '') + '</td>' +
+                '<td class="table-cell">' + (farmland.totalArea || 0) + ' 亩</td>' +
+                '<td class="table-cell">' + (farmland.cultivatedArea || 0) + ' 亩</td>' +
+                '<td class="table-cell">' + (farmland.soilType || '') + '</td>' +
+                '<td class="table-cell">' + (farmland.phValue || '') + '</td>' +
+                '<td class="table-cell">' + irrigation + '</td>' +
+                '<td class="table-cell">' +
+                '<div class="flex space-x-2">' +
+                '<button onclick="viewFarmlandDetail(' + farmland.id + ')" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50">' +
+                '<i class="fa fa-eye"></i>' +
+                '</button>' +
+                '<button onclick="editFarmland(' + farmland.id + ')" class="text-green-600 hover:text-green-800 p-2 rounded-lg hover:bg-green-50">' +
+                '<i class="fa fa-edit"></i>' +
+                '</button>' +
+                '<button onclick="deleteFarmland(' + farmland.id + ')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50">' +
+                '<i class="fa fa-trash"></i>' +
+                '</button>' +
+                '</div>' +
+                '</td>' +
+                '</tr>';
+
+            tbody.append(row);
+        });
+
+        $('#table-info').text('显示 ' + data.length + ' 条记录');
+    }
+
+    // 更新统计信息
+    function updateStatistics(data) {
+        var totalFarmlands = data.length;
+        var totalArea = 0;
+        var cultivatedArea = 0;
+        var irrigationCount = 0;
+
+        $.each(data, function(index, farmland) {
+            totalArea += parseFloat(farmland.totalArea) || 0;
+            cultivatedArea += parseFloat(farmland.cultivatedArea) || 0;
+            if (farmland.irrigationFacility) {
+                irrigationCount++;
+            }
+        });
+
+        $('#total-farmlands').text(totalFarmlands);
+        $('#total-area').text(totalArea.toFixed(2) + ' 亩');
+        $('#cultivated-area').text(cultivatedArea.toFixed(2) + ' 亩');
+        $('#irrigation-count').text(irrigationCount);
+    }
+
+    // 打开添加耕地模态框
+    function openAddFarmlandModal() {
+        document.getElementById('modal-title').textContent = '新增耕地';
+        document.getElementById('farmland-form').reset();
+        document.getElementById('farmland-id').value = '';
+
+        const modal = document.getElementById('farmland-modal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.querySelector('div > div');
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭耕地模态框
+    function closeFarmlandModal() {
+        const modal = document.getElementById('farmland-modal');
+        const modalContent = modal.querySelector('div > div');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+
+    // 提交表单（AJAX方式）
+    function submitFarmlandForm() {
+        // 表单验证
+        var farmlandNo = document.getElementById('farmland-no').value.trim();
+        var name = document.getElementById('farmland-name').value.trim();
+        var totalArea = document.getElementById('total-area-input').value.trim();
+        var location = document.getElementById('location').value.trim();
+        var phValue = document.getElementById('ph-value').value.trim();
+
+        if (!farmlandNo) {
+            alert('请输入耕地编号');
+            return;
+        }
+
+        if (!name) {
+            alert('请输入耕地名称');
+            return;
+        }
+
+        if (!totalArea || parseFloat(totalArea) <= 0) {
+            alert('请输入有效的总面积');
+            return;
+        }
+
+        if (!location) {
+            alert('请输入位置');
+            return;
+        }
+
+        if (phValue && (parseFloat(phValue) < 0 || parseFloat(phValue) > 14)) {
+            alert('pH值应在0-14之间');
+            return;
+        }
+
+
+        // 准备数据
+        var formData = {
+            id: document.getElementById('farmland-id').value,
+            farmlandNo: farmlandNo,
+            name: name,
+            location: location,
+            totalArea: parseFloat(totalArea),
+            cultivatedArea: parseFloat(document.getElementById('cultivated-area-input').value) || 0,
+            soilType: document.getElementById('soil-type').value,
+            phValue: parseFloat(phValue) || 7.0,
+            organicMatter: parseFloat(document.getElementById('organic-matter').value) || 0.01,
+            irrigationFacility: document.getElementById('irrigation-facility').checked,
+            status: 1
+        };
+
+        // 确定URL和方法
+        var url = formData.id ? '/farmland/update' : '/farmland/add';
+        var method = formData.id ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert('保存成功');
+                    closeFarmlandModal();
+                    loadFarmlandList(); // 重新加载列表
+                } else {
+                    // 检查是否是耕地编号重复的错误
+                    if (result.message && (result.message.includes('耕地编号已存在') || result.message.includes('Duplicate entry'))) {
+                        alert('保存失败，耕地编号重复');
+                    } else {
+                        alert(result.message || '保存失败');
+                    }
+                }
+            },
+            error: function() {
+                alert('保存失败');
+            }
+        });
+    }
+
+    // 编辑耕地
+    function editFarmland(id) {
+        $.ajax({
+            url: '/farmland/get/' + id,
+            method: 'GET',
+            dataType: 'json',
+            success: function(farmland) {
+                document.getElementById('modal-title').textContent = '编辑耕地';
+                document.getElementById('farmland-id').value = farmland.id || '';
+                document.getElementById('farmland-no').value = farmland.farmlandNo || '';
+                document.getElementById('farmland-name').value = farmland.name || '';
+                document.getElementById('location').value = farmland.location || '';
+                document.getElementById('total-area-input').value = farmland.totalArea || '';
+                document.getElementById('cultivated-area-input').value = farmland.cultivatedArea || '';
+                document.getElementById('soil-type').value = farmland.soilType || '壤土';
+                document.getElementById('ph-value').value = farmland.phValue || '';
+                document.getElementById('organic-matter').value = farmland.organicMatter || '';
+                document.getElementById('irrigation-facility').checked = farmland.irrigationFacility || false;
+
+                const modal = document.getElementById('farmland-modal');
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+
+                // 触发动画
+                setTimeout(() => {
+                    const modalContent = modal.querySelector('div > div');
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            },
+            error: function() {
+                alert('获取耕地信息失败');
+            }
+        });
+    }
+
+    // 删除耕地
+    function deleteFarmland(id) {
+        if (confirm('确定要删除这条耕地记录吗？')) {
+            $.ajax({
+                url: '/farmland/delete/' + id,
+                method: 'DELETE',
+                success: function(result) {
+                    if (result.success) {
+                        alert('删除成功');
+                        loadFarmlandList(); // 重新加载列表
+                    } else {
+                        alert(result.message || '删除失败');
+                    }
+                },
+                error: function() {
+                    alert('删除失败');
+                }
+            });
+        }
+    }
+
+    // 查看耕地详情
+    function viewFarmlandDetail(id) {
+        // 先获取基础耕地信息
+        $.ajax({
+            url: '/farmland/get/' + id,
+            method: 'GET',
+            dataType: 'json',
+            success: function(farmland) {
+                // 创建一个模态框来显示详细信息，包括 LandUsage 和 SoilTest 数据
+                showDetailedFarmlandInfo(farmland);
+
+                // 获取并显示土地使用情况
+                loadLandUsageData(id);
+
+                // 获取并显示土壤检测数据
+                loadSoilTestData(id);
+            },
+            error: function() {
+                alert('获取耕地详情失败');
+            }
+        });
+    }
+
+    // 显示详细信息模态框
+    function showDetailedFarmlandInfo(farmland) {
+        // 设置当前耕地ID
+        $('#current-farmland-id').val(farmland.id);
+
+        // 填充基本信息
+        var basicInfo = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><strong>编号:</strong> ${farmland.farmlandNo || ''}</div>
+            <div><strong>名称:</strong> ${farmland.name || ''}</div>
+            <div><strong>位置:</strong> ${farmland.location || ''}</div>
+            <div><strong>总面积:</strong> ${farmland.totalArea || 0} 亩</div>
+            <div><strong>已耕种面积:</strong> ${farmland.cultivatedArea || 0} 亩</div>
+            <div><strong>土壤类型:</strong> ${farmland.soilType || ''}</div>
+            <div><strong>pH值:</strong> ${farmland.phValue || ''}</div>
+            <div><strong>有机质含量:</strong> ${farmland.organicMatter || ''}%</div>
+            <div><strong>灌溉设施:</strong> ${farmland.irrigationFacility ? '有' : '无'}</div>
+        </div>
+    `;
+        $('#basic-info-content').html(basicInfo);
+
+        // 显示模态框
+        const modal = $('#farmland-detail-modal');
+        modal.removeClass('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.find('.transform')[0];
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭详细信息模态框
+    function closeDetailModal() {
+        const modal = $('#farmland-detail-modal');
+        const modalContent = modal.find('.transform')[0];
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.addClass('hidden');
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+
+    // 加载土地使用情况数据
+    function loadLandUsageData(farmlandId) {
+        $.ajax({
+            url: '/landusage/list/' + farmlandId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                renderLandUsageTable(data);
+            },
+            error: function() {
+                $('#landusage-table-body').html('<tr><td colspan="6" class="px-4 py-12 text-center text-gray-500">加载失败</td></tr>');
+            }
+        });
+    }
+
+    // 渲染土地使用情况表格
+    function renderLandUsageTable(data) {
+        var tbody = $('#landusage-table-body');
+        tbody.empty();
+
+        if (data.length === 0) {
+            tbody.append('<tr><td colspan="6" class="px-4 py-12 text-center text-gray-500">暂无数据</td></tr>');
+            return;
+        }
+
+        $.each(data, function(index, item) {
+            var crodName = "";
+            if(item.cropId==1){crodName = "水稻"}else if(item.cropId==2){crodName = "小麦"}else if(item.cropId==3){crodName = "玉米"}else if(item.cropId==4){crodName = "大豆"};
+            var row = '<tr class="table-row-hover">' +
+                '<td class="table-cell">' + (crodName || '') + '</td>' +
+                '<td class="table-cell">' + (item.usedArea || 0) + ' 亩</td>' +
+                '<td class="table-cell">' + (formatDate(item.startDate) || '') + '</td>' +
+                '<td class="table-cell">' + (formatDate(item.endDate) || '') + '</td>' +
+                '<td class="table-cell">' + (item.yield || 0) + ' kg</td>' +
+                '<td class="table-cell">' +
+                '<div class="flex space-x-2">' +
+                '<button onclick="editLandUsage(' + item.id + ')" class="text-green-600 hover:text-green-800 p-2 rounded-lg hover:bg-green-50">' +
+                '<i class="fa fa-edit"></i>' +
+                '</button>' +
+                '<button onclick="deleteLandUsage(' + item.id + ')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50">' +
+                '<i class="fa fa-trash"></i>' +
+                '</button>' +
+                '</div>' +
+                '</td>' +
+                '</tr>';
+            tbody.append(row);
+        });
+    }
+
+
+    // 加载土壤检测数据
+    function loadSoilTestData(farmlandId) {
+        $.ajax({
+            url: '/soiltest/list/' + farmlandId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                renderSoilTestTable(data);
+            },
+            error: function() {
+                $('#soiltest-table-body').html('<tr><td colspan="8" class="px-4 py-12 text-center text-gray-500">加载失败</td></tr>');
+            }
+        });
+    }
+
+    // 渲染土壤检测表格
+    function renderSoilTestTable(data) {
+        var tbody = $('#soiltest-table-body');
+        tbody.empty();
+
+        if (data.length === 0) {
+            tbody.append('<tr><td colspan="8" class="px-4 py-12 text-center text-gray-500">暂无数据</td></tr>');
+            return;
+        }
+
+        $.each(data, function(index, item) {
+            var row = '<tr class="table-row-hover">' +
+                '<td class="table-cell">' + (formatDate(item.testDate) || '') + '</td>' +
+                '<td class="table-cell">' + (item.tester || '') + '</td>' +
+                '<td class="table-cell">' + (item.phValue || '') + '</td>' +
+                '<td class="table-cell">' + (item.nitrogen || '') + '</td>' +
+                '<td class="table-cell">' + (item.phosphorus || '') + '</td>' +
+                '<td class="table-cell">' + (item.potassium || '') + '</td>' +
+                '<td class="table-cell">' + (item.organicMatter || '') + '</td>' +
+                '<td class="table-cell">' +
+                '<div class="flex space-x-2">' +
+                '<button onclick="editSoilTest(' + item.id + ')" class="text-green-600 hover:text-green-800 p-2 rounded-lg hover:bg-green-50">' +
+                '<i class="fa fa-edit"></i>' +
+                '</button>' +
+                '<button onclick="deleteSoilTest(' + item.id + ')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50">' +
+                '<i class="fa fa-trash"></i>' +
+                '</button>' +
+                '</div>' +
+                '</td>' +
+                '</tr>';
+            tbody.append(row);
+        });
+    }
+
+
+    // 格式化日期
+    function formatDate(dateString) {
+        if (!dateString) return '';
+
+        // 处理时间戳格式
+        if (typeof dateString === 'number') {
+            const date = new Date(dateString);
+            return date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                String(date.getDate()).padStart(2, '0');
+        }
+
+        // 处理字符串格式的日期
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return ''; // 无效日期
+
+        return date.getFullYear() + '-' +
+            String(date.getMonth() + 1).padStart(2, '0') + '-' +
+            String(date.getDate()).padStart(2, '0');
+    }
+
+
+    // 打开新增土地使用情况模态框
+    function openAddLandUsageModal() {
+        // 获取当前查看的耕地ID
+        const farmlandId = $('#current-farmland-id').val();
+
+        document.getElementById('landusage-modal-title').textContent = '新增土地使用情况';
+        document.getElementById('landusage-form').reset();
+        document.getElementById('landusage-farmland-id').value = farmlandId;
+        document.getElementById('landusage-id').value = '';
+
+        const modal = document.getElementById('landusage-modal');
+        modal.classList.remove('hidden');
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.querySelector('div > div');
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭土地使用情况模态框
+    function closeLandUsageModal() {
+        const modal = document.getElementById('landusage-modal');
+        const modalContent = modal.querySelector('div > div');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    // 提交土地使用情况表单
+    function submitLandUsageForm() {
+        // 表单验证
+        var cropId = document.getElementById('landusage-crop-id').value.trim();
+        var startDate = document.getElementById('landusage-start-date').value.trim();
+        var usedArea = document.getElementById('landusage-used-area').value.trim();
+        var farmlandId = document.getElementById('landusage-farmland-id').value.trim();
+        var landUsageId = document.getElementById('landusage-id').value.trim();
+
+        if (!cropId) {
+            alert('请选择作物');
+            return;
+        }
+
+        if (!startDate) {
+            alert('请选择种植时间');
+            return;
+        }
+
+        if (!usedArea || parseFloat(usedArea) <= 0) {
+            alert('请输入有效的种植面积');
+            return;
+        }
+
+        var newUsedArea = parseFloat(usedArea);
+
+        // 获取当前耕地的总面积和已耕种面积
+        $.ajax({
+            url: '/farmland/get/' + farmlandId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(farmland) {
+                var totalArea = parseFloat(farmland.totalArea) || 0;
+
+                // 获取当前耕地所有土地使用情况
+                $.ajax({
+                    url: '/landusage/list/' + farmlandId,
+                    method: 'GET',
+                    dataType: 'json',
+                    success: function(landUsages) {
+                        var totalUsedArea = 0;
+                        var originalUsedArea = 0; // 原始面积
+
+                        // 计算当前已使用的总面积（排除正在编辑的记录）
+                        $.each(landUsages, function(index, usage) {
+                            if (usage.id != landUsageId) {
+                                totalUsedArea += parseFloat(usage.usedArea) || 0;
+                            } else {
+                                // 记录原始面积
+                                originalUsedArea = parseFloat(usage.usedArea) || 0;
+                            }
+                        });
+
+                        // 加上新的面积
+                        totalUsedArea += newUsedArea;
+
+                        // 检查是否超出总面积
+                        if (totalUsedArea > totalArea) {
+                            alert('种植面积总和不能超出耕地总面积(' + totalArea + '亩)，当前已使用' + (totalUsedArea - newUsedArea) + '亩');
+                            return;
+                        }
+
+                        // 准备数据
+                        var formData = {
+                            id: landUsageId,
+                            farmlandId: farmlandId,
+                            cropId: cropId,
+                            startDate: startDate,
+                            endDate: document.getElementById('landusage-end-date').value,
+                            usedArea: newUsedArea,
+                            plantingDensity: parseFloat(document.getElementById('landusage-planting-density').value) || 0,
+                            fertilizerUsed: parseFloat(document.getElementById('landusage-fertilizer-used').value) || 0,
+                            pesticideUsed: parseFloat(document.getElementById('landusage-pesticide-used').value) || 0,
+                            yield: parseFloat(document.getElementById('landusage-yield').value) || 0,
+                            status: 1
+                        };
+
+                        // 确定URL和方法
+                        var url = formData.id ? '/landusage/update' : '/landusage/add';
+                        var method = formData.id ? 'PUT' : 'POST';
+
+                        $.ajax({
+                            url: url,
+                            method: method,
+                            contentType: 'application/json',
+                            data: JSON.stringify(formData),
+                            success: function(result) {
+                                if (result.success) {
+                                    alert('保存成功');
+                                    closeLandUsageModal();
+                                    // 重新加载土地使用情况数据
+                                    loadLandUsageData(farmlandId);
+                                    // 更新耕地的已耕种面积
+                                    updateFarmlandCultivatedArea(farmlandId, totalUsedArea);
+                                } else {
+                                    alert(result.message || '保存失败');
+                                }
+                            },
+                            error: function() {
+                                alert('保存失败');
+                            }
+                        });
+                    },
+                    error: function() {
+                        alert('获取土地使用情况失败');
+                    }
+                });
+            },
+            error: function() {
+                alert('获取耕地信息失败');
+            }
+        });
+    }
+
+
+
+    // 编辑土地使用情况
+    function editLandUsage(id) {
+        $.ajax({
+            url: '/landusage/get/' + id,
+            method: 'GET',
+            dataType: 'json',
+            success: function(landUsage) {
+                document.getElementById('landusage-modal-title').textContent = '编辑土地使用情况';
+                document.getElementById('landusage-id').value = landUsage.id || '';
+                document.getElementById('landusage-farmland-id').value = landUsage.farmlandId || '';
+                document.getElementById('landusage-crop-id').value = landUsage.cropId || '';
+                document.getElementById('landusage-start-date').value = landUsage.startDate || '';
+                document.getElementById('landusage-end-date').value = landUsage.endDate || '';
+                document.getElementById('landusage-used-area').value = landUsage.usedArea || '';
+                document.getElementById('landusage-planting-density').value = landUsage.plantingDensity || '';
+                document.getElementById('landusage-fertilizer-used').value = landUsage.fertilizerUsed || '';
+                document.getElementById('landusage-pesticide-used').value = landUsage.pesticideUsed || '';
+                document.getElementById('landusage-yield').value = landUsage.yield || '';
+
+                const modal = document.getElementById('landusage-modal');
+                modal.classList.remove('hidden');
+
+                // 触发动画
+                setTimeout(() => {
+                    const modalContent = modal.querySelector('div > div');
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            },
+            error: function() {
+                alert('获取土地使用情况信息失败');
+            }
+        });
+    }
+
+
+
+    // 更新耕地的已耕种面积
+    function updateFarmlandCultivatedArea(farmlandId, cultivatedArea) {
+        $.ajax({
+            url: '/farmland/get/' + farmlandId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(farmland) {
+                // 更新耕地信息
+                farmland.cultivatedArea = cultivatedArea;
+
+                // 发送更新请求
+                $.ajax({
+                    url: '/farmland/update',
+                    method: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(farmland),
+                    success: function(result) {
+                        if (result.success) {
+                            // 如果在耕地详情页面，刷新详情
+                            if ($('#farmland-detail-modal').hasClass('hidden') === false) {
+                                // 重新加载耕地详情
+                                loadFarmlandDetail(farmlandId);
+                            }
+                            // 重新加载耕地列表以更新统计数据
+                            loadFarmlandList();
+                        }
+                    },
+                    error: function() {
+                        console.log('更新耕地已耕种面积失败');
+                    }
+                });
+            },
+            error: function() {
+                console.log('获取耕地信息失败');
+            }
+        });
+    }
+
+
+
+    // 重新加载耕地详情
+    function loadFarmlandDetail(farmlandId) {
+        $.ajax({
+            url: '/farmland/get/' + farmlandId,
+            method: 'GET',
+            dataType: 'json',
+            success: function(farmland) {
+                showDetailedFarmlandInfo(farmland);
+            },
+            error: function() {
+                console.log('重新加载耕地详情失败');
+            }
+        });
+    }
+
+    // 打开新增土壤检测数据模态框
+    function openAddSoilTestModal() {
+        // 获取当前查看的耕地ID
+        const farmlandId = $('#current-farmland-id').val();
+
+        document.getElementById('soiltest-modal-title').textContent = '新增土壤检测数据';
+        document.getElementById('soiltest-form').reset();
+        document.getElementById('soiltest-farmland-id').value = farmlandId;
+        document.getElementById('soiltest-id').value = '';
+
+        const modal = document.getElementById('soiltest-modal');
+        modal.classList.remove('hidden');
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.querySelector('div > div');
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭土壤检测数据模态框
+    function closeSoilTestModal() {
+        const modal = document.getElementById('soiltest-modal');
+        const modalContent = modal.querySelector('div > div');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    // 提交土壤检测数据表单
+    function submitSoilTestForm() {
+        // 表单验证
+        var testDate = document.getElementById('soiltest-test-date').value.trim();
+        var tester = document.getElementById('soiltest-tester').value.trim();
+        var phValue = document.getElementById('soiltest-ph-value').value.trim();
+
+        if (!testDate) {
+            alert('请选择检测日期');
+            return;
+        }
+
+        if (!tester) {
+            alert('请输入检测员');
+            return;
+        }
+
+        if (!phValue || parseFloat(phValue) < 0 || parseFloat(phValue) > 14) {
+            alert('请输入有效的pH值(0-14)');
+            return;
+        }
+
+        // 准备数据
+        var formData = {
+            id: document.getElementById('soiltest-id').value,
+            farmlandId: document.getElementById('soiltest-farmland-id').value,
+            testDate: testDate,
+            tester: tester,
+            phValue: parseFloat(phValue),
+            nitrogen: parseFloat(document.getElementById('soiltest-nitrogen').value) || 0,
+            phosphorus: parseFloat(document.getElementById('soiltest-phosphorus').value) || 0,
+            potassium: parseFloat(document.getElementById('soiltest-potassium').value) || 0,
+            organicMatter: parseFloat(document.getElementById('soiltest-organic-matter').value) || 0,
+            recommendations: document.getElementById('soiltest-recommendations').value,
+            testReport: document.getElementById('soiltest-test-report').value
+        };
+
+        // 确定URL和方法
+        var url = formData.id ? '/soiltest/update' : '/soiltest/add';
+        var method = formData.id ? 'PUT' : 'POST';
+
+        $.ajax({
+            url: url,
+            method: method,
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(result) {
+                if (result.success) {
+                    alert('保存成功');
+                    closeSoilTestModal();
+                    // 重新加载土壤检测数据
+                    const farmlandId = $('#current-farmland-id').val();
+                    loadSoilTestData(farmlandId);
+                } else {
+                    alert(result.message || '保存失败');
+                }
+            },
+            error: function() {
+                alert('保存失败');
+            }
+        });
+    }
+
+    // 编辑土壤检测数据
+    function editSoilTest(id) {
+        $.ajax({
+            url: '/soiltest/get/' + id,
+            method: 'GET',
+            dataType: 'json',
+            success: function(soilTest) {
+                document.getElementById('soiltest-modal-title').textContent = '编辑土壤检测数据';
+                document.getElementById('soiltest-id').value = soilTest.id || '';
+                document.getElementById('soiltest-farmland-id').value = soilTest.farmlandId || '';
+                document.getElementById('soiltest-test-date').value = soilTest.testDate || '';
+                document.getElementById('soiltest-tester').value = soilTest.tester || '';
+                document.getElementById('soiltest-ph-value').value = soilTest.phValue || '';
+                document.getElementById('soiltest-nitrogen').value = soilTest.nitrogen || '';
+                document.getElementById('soiltest-phosphorus').value = soilTest.phosphorus || '';
+                document.getElementById('soiltest-potassium').value = soilTest.potassium || '';
+                document.getElementById('soiltest-organic-matter').value = soilTest.organicMatter || '';
+                document.getElementById('soiltest-recommendations').value = soilTest.recommendations || '';
+                document.getElementById('soiltest-test-report').value = soilTest.testReport || '';
+
+                const modal = document.getElementById('soiltest-modal');
+                modal.classList.remove('hidden');
+
+                // 触发动画
+                setTimeout(() => {
+                    const modalContent = modal.querySelector('div > div');
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            },
+            error: function() {
+                alert('获取土壤检测数据信息失败');
+            }
+        });
+    }
+
+    // 删除土地使用情况
+    function deleteLandUsage(id) {
+        if (confirm('确定要删除这条土地使用记录吗？')) {
+            var farmlandId = $('#current-farmland-id').val();
+
+            $.ajax({
+                url: '/landusage/get/' + id,
+                method: 'GET',
+                dataType: 'json',
+                success: function(landUsage) {
+                    var deletedArea = parseFloat(landUsage.usedArea) || 0;
+
+                    $.ajax({
+                        url: '/landusage/delete/' + id,
+                        method: 'DELETE',
+                        success: function(result) {
+                            if (result.success) {
+                                alert('删除成功');
+                                // 重新加载土地使用情况数据
+                                loadLandUsageData(farmlandId);
+
+                                // 更新耕地的已耕种面积
+                                $.ajax({
+                                    url: '/farmland/get/' + farmlandId,
+                                    method: 'GET',
+                                    dataType: 'json',
+                                    success: function(farmland) {
+                                        var currentCultivatedArea = parseFloat(farmland.cultivatedArea) || 0;
+                                        var newCultivatedArea = Math.max(0, currentCultivatedArea - deletedArea);
+                                        updateFarmlandCultivatedArea(farmlandId, newCultivatedArea);
+                                    }
+                                });
+                            } else {
+                                alert(result.message || '删除失败');
+                            }
+                        },
+                        error: function() {
+                            alert('删除失败');
+                        }
+                    });
+                },
+                error: function() {
+                    alert('获取土地使用情况信息失败');
+                }
+            });
+        }
+    }
+
+
+    // 搜索耕地
+    function searchFarmlands() {
+        const keyword = $('#search-input').val().trim().toLowerCase();
+        if (keyword) {
+            totalData = originalData.filter(item =>
+                (item.farmlandNo && item.farmlandNo.toLowerCase().includes(keyword)) ||
+                (item.name && item.name.toLowerCase().includes(keyword))
+            );
+        } else {
+            // 如果搜索为空，使用原始数据
+            totalData = [...originalData];
+        }
+        totalPages = Math.ceil(totalData.length / pageSize);
+        currentPage = 1;
+        renderPagination(); // 重新渲染分页（会根据结果数量决定是否显示）
+        renderCurrentPageData();
+        updateStatistics(totalData); // 更新统计信息
+    }
+
+    // 添加动画样式
+    const style = document.createElement('style');
+    style.innerHTML = `
+    @keyframes fade-in-up {
+      0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-fade-in-up {
+      animation: fade-in-up 0.3s ease-out forwards;
+    }
+  `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>

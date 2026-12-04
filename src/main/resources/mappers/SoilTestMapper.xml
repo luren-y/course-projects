@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.mapper.SoilTestMapper">
+
+    <resultMap id="SoilTestResultMap" type="org.example.pojo.SoilTest">
+        <id property="id" column="id"/>
+        <result property="farmlandId" column="farmland_id"/>
+        <result property="testDate" column="test_date"/>
+        <result property="tester" column="tester"/>
+        <result property="phValue" column="ph_value"/>
+        <result property="nitrogen" column="nitrogen"/>
+        <result property="phosphorus" column="phosphorus"/>
+        <result property="potassium" column="potassium"/>
+        <result property="organicMatter" column="organic_matter"/>
+        <result property="recommendations" column="recommendations"/>
+        <result property="testReport" column="test_report"/>
+        <result property="createTime" column="create_time"/>
+        <!-- 关联字段 -->
+        <result property="farmlandName" column="farmland_name"/>
+    </resultMap>
+
+    <select id="findByFarmlandId" resultMap="SoilTestResultMap" resultType="org.example.pojo.SoilTest"
+            parameterType="Long">
+        SELECT *
+        FROM soil_test
+        WHERE farmland_id = #{farmlandId}
+    </select>
+
+    <select id="findById" resultMap="SoilTestResultMap" resultType="org.example.pojo.SoilTest" parameterType="Long">
+        SELECT *
+        FROM soil_test
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="org.example.pojo.SoilTest" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO soil_test (farmland_id, test_date, tester, ph_value, nitrogen,
+                               phosphorus, potassium, organic_matter, recommendations, test_report)
+        VALUES (#{farmlandId}, #{testDate}, #{tester}, #{phValue}, #{nitrogen},
+                #{phosphorus}, #{potassium}, #{organicMatter}, #{recommendations}, #{testReport})
+    </insert>
+
+    <update id="update" parameterType="org.example.pojo.SoilTest">
+        UPDATE soil_test
+        SET test_date       = #{testDate},
+            tester          = #{tester},
+            ph_value        = #{phValue},
+            nitrogen        = #{nitrogen},
+            phosphorus      = #{phosphorus},
+            potassium       = #{potassium},
+            organic_matter  = #{organicMatter},
+            recommendations = #{recommendations},
+            test_report     = #{testReport}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE
+        FROM soil_test
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

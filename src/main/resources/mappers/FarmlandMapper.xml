@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.mapper.FarmlandMapper">
+
+    <resultMap id="FarmlandResultMap" type="org.example.pojo.Farmland">
+        <id property="id" column="id"/>
+        <result property="farmlandNo" column="farmland_no"/>
+        <result property="name" column="name"/>
+        <result property="location" column="location"/>
+        <result property="totalArea" column="total_area"/>
+        <result property="cultivatedArea" column="cultivated_area"/>
+        <result property="soilType" column="soil_type"/>
+        <result property="phValue" column="ph_value"/>
+        <result property="organicMatter" column="organic_matter"/>
+        <result property="irrigationFacility" column="irrigation_facility"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+
+    <!-- 查询所有耕地 -->
+    <select id="findAll" resultMap="FarmlandResultMap" resultType="org.example.pojo.Farmland">
+        SELECT *
+        FROM farmland
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询耕地 -->
+    <select id="findById" resultMap="FarmlandResultMap" parameterType="Long" resultType="org.example.pojo.Farmland">
+        SELECT *
+        FROM farmland
+        WHERE id = #{id}
+    </select>
+
+    <!-- 根据编号查询耕地 -->
+    <select id="findByFarmlandNo" resultMap="FarmlandResultMap" parameterType="string"
+            resultType="org.example.pojo.Farmland">
+        SELECT *
+        FROM farmland
+        WHERE farmland_no = #{farmlandNo}
+    </select>
+
+    <!-- 根据名称查询耕地 -->
+    <select id="findByName" resultMap="FarmlandResultMap" parameterType="string" resultType="org.example.pojo.Farmland">
+        SELECT *
+        FROM farmland
+        WHERE name = #{name}
+    </select>
+
+    <!-- 插入耕地信息 -->
+    <insert id="insert" parameterType="org.example.pojo.Farmland" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO farmland (farmland_no, name, location, total_area, cultivated_area,
+                              soil_type, ph_value, organic_matter, irrigation_facility, status)
+        VALUES (#{farmlandNo}, #{name}, #{location}, #{totalArea}, #{cultivatedArea},
+                #{soilType}, #{phValue}, #{organicMatter}, #{irrigationFacility}, #{status})
+    </insert>
+
+    <!-- 更新耕地信息 -->
+    <update id="update" parameterType="org.example.pojo.Farmland">
+        UPDATE farmland
+        SET name                = #{name},
+            location            = #{location},
+            total_area          = #{totalArea},
+            cultivated_area     = #{cultivatedArea},
+            soil_type           = #{soilType},
+            ph_value            = #{phValue},
+            organic_matter      = #{organicMatter},
+            irrigation_facility = #{irrigationFacility},
+            status              = #{status},
+            update_time         = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除耕地信息（逻辑删除） -->
+    <delete id="deleteById">
+        DELETE
+        FROM farmland
+        WHERE id = #{id}
+    </delete>
+    <!-- 统计有效耕地数量 -->
+    <select id="countActive" resultType="int">
+        SELECT COUNT(*)
+        FROM farmland
+        WHERE status = #{status}
+    </select>
+</mapper>

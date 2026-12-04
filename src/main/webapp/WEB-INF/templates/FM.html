@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财务管理 - 大棚管理系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2E7D32', // 深绿色作为主色调
+                        secondary: '#4CAF50', // 中绿色作为辅助色
+                        accent: '#8BC34A', // 浅绿色作为强调色
+                        neutral: '#F5F5F5', // 浅灰色作为中性色
+                        'neutral-dark': '#424242', // 深灰色作为中性深色
+                        'surface': '#FAFAFA',
+                        'on-surface': '#757575'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 12px 0 rgba(0, 0, 0, 0.05), 0 2px 4px 0 rgba(0, 0, 0, 0.03)',
+                        'card-hover': '0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                        'modal': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+                    },
+                    borderRadius: {
+                        'xl': '0.75rem',
+                        '2xl': '1rem',
+                        '3xl': '1.5rem'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+
+            .transition-all-300 {
+                transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .nav-link {
+                @apply flex items-center p-3 text-gray-700 rounded-xl hover:bg-primary hover:bg-opacity-10 hover:text-primary transition-all-300;
+            }
+
+            .nav-link.active {
+                @apply bg-primary bg-opacity-10 text-primary font-medium;
+            }
+
+            .card {
+                @apply bg-white rounded-2xl shadow-card p-6 transition-all-300 hover:shadow-card-hover;
+            }
+
+            .btn {
+                @apply px-4 py-2.5 rounded-xl font-medium transition-all-300 focus:outline-none focus:ring-2 focus:ring-offset-2 transform hover:-translate-y-0.5;
+            }
+
+            .btn-primary {
+                @apply bg-primary text-white hover:bg-opacity-90 focus:ring-primary shadow-md hover:shadow-lg;
+            }
+
+            .btn-secondary {
+                @apply bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-300;
+            }
+
+            .btn-success {
+                @apply bg-green-500 text-white hover:bg-green-600 focus:ring-green-500 shadow-md hover:shadow-lg;
+            }
+
+            .btn-danger {
+                @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500 shadow-md hover:shadow-lg;
+            }
+
+            .btn-warning {
+                @apply bg-yellow-500 text-white hover:bg-yellow-600 focus:ring-yellow-500 shadow-md hover:shadow-lg;
+            }
+
+            .input-field {
+                @apply w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all-300 bg-gray-50 hover:bg-white;
+            }
+
+            .input-field:focus {
+                @apply bg-white shadow-sm;
+            }
+
+            .table-row-hover {
+                @apply hover:bg-gray-50 transition-all-300;
+            }
+
+            .badge {
+                @apply px-3 py-1 text-xs font-medium rounded-full inline-flex items-center;
+            }
+
+            .badge-success {
+                @apply bg-green-100 text-green-800;
+            }
+
+            .badge-warning {
+                @apply bg-yellow-100 text-yellow-800;
+            }
+
+            .badge-danger {
+                @apply bg-red-100 text-red-800;
+            }
+
+            .badge-info {
+                @apply bg-blue-100 text-blue-800;
+            }
+
+            .table-header {
+                @apply px-4 py-3.5 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider;
+            }
+
+            .table-cell {
+                @apply px-4 py-4 text-sm text-gray-700 whitespace-nowrap;
+            }
+
+            .search-container {
+                @apply bg-gradient-to-r from-gray-50 to-neutral rounded-2xl p-5 mb-6 border border-gray-100;
+            }
+        }
+    </style>
+</head>
+<body class="bg-surface font-sans">
+<div class="flex h-screen overflow-hidden">
+    <!-- 侧边导航栏 -->
+    <aside class="w-64 bg-white shadow-lg hidden md:block">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-primary flex items-center">
+                <i class="fa fa-leaf mr-3 text-xl"></i>
+                <span>大棚管理系统</span>
+            </h1>
+        </div>
+        <nav class="p-4 space-y-1 mt-2">
+            <a href="/user" class="nav-link" data-section="dashboard">
+                <i class="fa fa-users w-6 text-lg"></i>
+                <span class="ml-3">员工管理</span>
+            </a>
+            <a href="/farmland/list/page" class="nav-link" data-section="farmland">
+                <i class="fa fa-map-o w-6 text-lg"></i>
+                <span class="ml-3">耕地管理</span>
+            </a>
+            <a href="/fm/fm.do" class="nav-link active" data-section="finance">
+                <i class="fa fa-money w-6 text-lg"></i>
+                <span class="ml-3">财务管理</span>
+            </a>
+            <a href="/inventory/list/page" class="nav-link" data-section="inventory">
+                <i class="fa fa-cubes w-6 text-lg"></i>
+                <span class="ml-3">库存管理</span>
+            </a>
+            <a href="/ai/ai.do" class="nav-link" data-section="ai">
+                <i class="fa fa-robot w-6 text-lg"></i>
+                <span class="ml-3">AI小助手</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="flex-1 overflow-y-auto">
+        <!-- 顶部状态栏 -->
+        <header class="bg-white shadow-sm">
+            <div class="flex justify-between items-center p-6">
+                <div class="flex items-center">
+                    <h2 class="text-2xl font-bold text-gray-800">财务管理</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="btn btn-primary flex items-center" onclick="openAddModal()">
+                        <i class="fa fa-plus mr-2"></i>新增财务记录
+                    </button>
+                    <button class="btn btn-success flex items-center" onclick="openBudgetModal()">
+                        <i class="fa fa-calculator mr-2"></i>预算管理
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6 space-y-6">
+            <!-- 财务概览 -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-5">
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300"
+                     onclick="showReport('income')">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-green-100 text-green-600 mr-4">
+                            <i class="fa fa-arrow-circle-up text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">总收入</p>
+                            <p class="text-2xl font-bold" id="totalIncome">¥0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300"
+                     onclick="showReport('expense')">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-red-100 text-red-600 mr-4">
+                            <i class="fa fa-arrow-circle-down text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">总支出</p>
+                            <p class="text-2xl font-bold" id="totalExpense">¥0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300"
+                     onclick="showReport('net')">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-blue-100 text-blue-600 mr-4">
+                            <i class="fa fa-balance-scale text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">净收入</p>
+                            <p class="text-2xl font-bold" id="netIncome">¥0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300"
+                     onclick="showReport('profit')">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-yellow-100 text-yellow-600 mr-4">
+                            <i class="fa fa-line-chart text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">利润率</p>
+                            <p class="text-2xl font-bold" id="profitRate">0.0%</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card cursor-pointer transform hover:-translate-y-1 transition-all-300"
+                     onclick="showBudgetReport()">
+                    <div class="flex items-center">
+                        <div class="p-3 rounded-xl bg-purple-100 text-purple-600 mr-4">
+                            <i class="fa fa-calculator text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-on-surface text-sm">预算执行</p>
+                            <p class="text-2xl font-bold" id="budgetExecutionRate">0.0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 报表展示区域 -->
+            <div id="reportSection" class="card mt-6 hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold" id="reportTitle">财务报表</h3>
+                    <button onclick="closeReport()"
+                            class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                        <i class="fa fa-times text-lg"></i>
+                    </button>
+                </div>
+                <div id="reportContent">
+                    <!-- 报表内容将在这里生成 -->
+                </div>
+            </div>
+
+            <!-- 财务记录列表 -->
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold">财务记录</h3>
+                </div>
+
+                <!-- 查询区域 -->
+                <div class="search-container">
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-on-surface mb-2">记录ID</label>
+                            <input type="text" id="searchId" class="input-field w-full" placeholder="输入记录ID">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-on-surface mb-2">类型</label>
+                            <select id="searchType" class="input-field w-full">
+                                <option value="">所有类型</option>
+                                <option value="收入">收入</option>
+                                <option value="支出">支出</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-on-surface mb-2">分类</label>
+                            <select id="searchCategory" class="input-field w-full">
+                                <option value="">所有分类</option>
+                                <option value="销售收入">销售收入</option>
+                                <option value="设备采购">设备采购</option>
+                                <option value="人工成本">人工成本</option>
+                                <option value="肥料采购">肥料采购</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-on-surface mb-2">日期范围</label>
+                            <input type="text" id="searchDate" class="input-field w-full" placeholder="YYYY-MM-DD">
+                        </div>
+                        <div class="flex items-end">
+                            <button class="btn btn-success w-full flex items-center justify-center"
+                                    onclick="searchFinances()">
+                                <i class="fa fa-search mr-2"></i>搜索
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-gray-100">
+                    <table class="w-full table-auto">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="table-header">记录ID</th>
+                            <th class="table-header">类型</th>
+                            <th class="table-header">分类</th>
+                            <th class="table-header">金额</th>
+                            <th class="table-header">日期</th>
+                            <th class="table-header">备注</th>
+                            <th class="table-header">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="financeTableBody" class="divide-y divide-gray-100">
+                        <!-- 财务数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 flex justify-between items-center">
+                    <div class="text-sm text-on-surface" id="table-info">显示 0 条记录</div>
+                    <div class="flex space-x-2" id="pagination">
+                        <!-- 分页控件 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- 添加/编辑财务记录模态框 -->
+<div id="financeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 backdrop-blur-sm">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-2xl transform transition-all scale-95 opacity-0 animate-fade-in-up">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold" id="modalTitle">新增财务记录</h3>
+                <button onclick="closeModal()"
+                        class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i class="fa fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="financeForm" class="p-6 space-y-5">
+                <input type="hidden" id="financeId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">记录ID <span
+                                class="text-red-500">*</span></label>
+                        <input type="text" id="financeRecordId" class="input-field" required placeholder="请输入记录ID">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">类型 <span
+                                class="text-red-500">*</span></label>
+                        <select id="financeType" class="input-field" required>
+                            <option value="">请选择类型</option>
+                            <option value="收入">收入</option>
+                            <option value="支出">支出</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">分类 <span
+                                class="text-red-500">*</span></label>
+                        <select id="financeCategory" class="input-field" required>
+                            <option value="">请选择分类</option>
+                            <option value="销售收入">销售收入</option>
+                            <option value="设备采购">设备采购</option>
+                            <option value="人工成本">人工成本</option>
+                            <option value="肥料采购">肥料采购</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">金额 <span
+                                class="text-red-500">*</span></label>
+                        <input type="number" id="financeAmount" class="input-field" placeholder="请输入金额" step="0.01"
+                               required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">日期</label>
+                        <input type="date" id="financeDate" class="input-field">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">备注</label>
+                        <textarea id="financeRemark" class="input-field" rows="3" placeholder="请输入备注"></textarea>
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 p-6 border-t border-gray-100">
+                <button type="button" onclick="closeModal()" class="btn btn-secondary px-5">取消</button>
+                <button type="button" onclick="saveFinance()" class="btn btn-primary px-5">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 预算管理模态框 -->
+<div id="budgetModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 backdrop-blur-sm">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-2xl transform transition-all scale-95 opacity-0 animate-fade-in-up">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold">预算管理</h3>
+                <button onclick="closeBudgetModal()"
+                        class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i class="fa fa-times text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="mb-5">
+                    <button class="btn btn-primary flex items-center" onclick="openAddBudgetModal()">
+                        <i class="fa fa-plus mr-2"></i>新增预算
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto rounded-lg border border-gray-100">
+                    <table class="w-full table-auto">
+                        <thead class="bg-gray-50">
+                        <tr>
+                            <th class="table-header">预算名称</th>
+                            <th class="table-header">年度</th>
+                            <th class="table-header">月份</th>
+                            <th class="table-header">类别</th>
+                            <th class="table-header">预算金额</th>
+                            <th class="table-header">实际金额</th>
+                            <th class="table-header">执行率</th>
+                            <th class="table-header">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="budgetTableBody" class="divide-y divide-gray-100">
+                        <!-- 预算数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 预算分页控件 -->
+                <div class="mt-6 flex justify-between items-center">
+                    <div class="text-sm text-on-surface" id="budget-table-info">显示 0 条记录</div>
+                    <div class="flex space-x-2" id="budget-pagination">
+                        <!-- 预算分页控件 -->
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3 p-6 border-t border-gray-100">
+                <button type="button" onclick="closeBudgetModal()" class="btn btn-secondary px-5">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑预算模态框 -->
+<div id="addBudgetModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 backdrop-blur-sm">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-2xl transform transition-all scale-95 opacity-0 animate-fade-in-up">
+            <div class="flex justify-between items-center p-6 border-b border-gray-100">
+                <h3 class="text-xl font-semibold" id="budgetModalTitle">新增预算</h3>
+                <button onclick="closeAddBudgetModal()"
+                        class="text-gray-500 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100">
+                    <i class="fa fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="budgetForm" class="p-6 space-y-5">
+                <input type="hidden" id="budgetId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">预算名称 <span class="text-red-500">*</span></label>
+                        <input type="text" id="budgetName" class="input-field" required placeholder="请输入预算名称">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">预算年度 <span class="text-red-500">*</span></label>
+                        <input type="number" id="budgetYear" class="input-field" required placeholder="请输入年度">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">预算月份</label>
+                        <select id="budgetMonth" class="input-field">
+                            <option value="">全年</option>
+                            <option value="1">1月</option>
+                            <option value="2">2月</option>
+                            <option value="3">3月</option>
+                            <option value="4">4月</option>
+                            <option value="5">5月</option>
+                            <option value="6">6月</option>
+                            <option value="7">7月</option>
+                            <option value="8">8月</option>
+                            <option value="9">9月</option>
+                            <option value="10">10月</option>
+                            <option value="11">11月</option>
+                            <option value="12">12月</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">预算类别 <span class="text-red-500">*</span></label>
+                        <select id="budgetCategory" class="input-field" required>
+                            <option value="">请选择类别</option>
+                            <option value="销售收入">销售收入</option>
+                            <option value="设备采购">设备采购</option>
+                            <option value="人工成本">人工成本</option>
+                            <option value="肥料采购">肥料采购</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">预算金额 <span class="text-red-500">*</span></label>
+                        <input type="number" id="budgetAmount" class="input-field" placeholder="请输入预算金额"
+                               step="0.01" required>
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 p-6 border-t border-gray-100">
+                <button type="button" onclick="closeAddBudgetModal()" class="btn btn-secondary px-5">取消</button>
+                <button type="button" onclick="saveBudget()" class="btn btn-primary px-5">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // API基础URL
+    const API_BASE = '/fm';
+
+    // 财务数据列表
+    let finances = [];
+    let budgets = [];
+    let currentPage = 1;
+    let currentBudgetPage = 1;
+    const itemsPerPage = 10;
+    const budgetItemsPerPage = 10;
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function () {
+        // 页面加载时从后台获取财务数据
+        loadFinances();
+        loadBudgets();
+
+        // 添加模态框点击背景关闭功能
+        document.querySelectorAll('.fixed.inset-0').forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    const modalContent = this.querySelector('.transform');
+                    modalContent.classList.remove('scale-100', 'opacity-100');
+                    modalContent.classList.add('scale-95', 'opacity-0');
+
+                    setTimeout(() => {
+                        this.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }, 300);
+                }
+            });
+        });
+    });
+
+    // 从后台加载财务数据
+    async function loadFinances() {
+        try {
+            const response = await fetch(`${API_BASE}/finances`);
+            finances = await response.json();
+            renderFinanceList();
+            updateFinanceOverview(); // 更新财务概览
+        } catch (error) {
+            console.error('加载财务数据时发生错误:', error);
+            renderFinanceList(); // 出错时也渲染空列表
+            updateFinanceOverview(); // 出错时也更新概览
+        }
+    }
+
+    // 从后台加载预算数据
+    async function loadBudgets() {
+        try {
+            const response = await fetch(`${API_BASE}/budgets`);
+            budgets = await response.json();
+            currentBudgetPage = 1; // 重置预算页码
+            renderBudgetList();
+            updateBudgetOverview(); // 更新预算概览
+        } catch (error) {
+            console.error('加载预算数据时发生错误:', error);
+            renderBudgetList();
+            updateBudgetOverview(); // 出错时也更新概览
+        }
+    }
+
+    // 更新财务概览数据
+    function updateFinanceOverview() {
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        finances.forEach(item => {
+            if (item.type === '收入') {
+                totalIncome += item.amount;
+            } else {
+                totalExpense += item.amount;
+            }
+        });
+
+        const netIncome = totalIncome - totalExpense;
+        const profitRate = totalIncome > 0 ? (netIncome / totalIncome * 100) : 0;
+
+        document.getElementById('totalIncome').textContent = '¥' + totalIncome.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        document.getElementById('totalExpense').textContent = '¥' + totalExpense.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        document.getElementById('netIncome').textContent = '¥' + netIncome.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        document.getElementById('profitRate').textContent = profitRate.toFixed(1) + '%';
+    }
+
+    // 更新预算概览数据
+    function updateBudgetOverview() {
+        let totalBudget = 0;
+        let totalActual = 0;
+
+        budgets.forEach(budget => {
+            totalBudget += budget.budgetAmount;
+            totalActual += budget.actualAmount;
+        });
+
+        const budgetExecutionRate = totalBudget > 0 ? (totalActual / totalBudget * 100) : 0;
+
+        document.getElementById('budgetExecutionRate').textContent = budgetExecutionRate.toFixed(1) + '%';
+    }
+
+    // 打开添加财务记录模态框
+    function openAddModal() {
+        document.getElementById('modalTitle').textContent = '新增财务记录';
+        clearForm();
+
+        const modal = document.getElementById('financeModal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.querySelector('div > div');
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭模态框
+    function closeModal() {
+        const modal = document.getElementById('financeModal');
+        const modalContent = modal.querySelector('div > div');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+
+    // 渲染财务记录列表
+    function renderFinanceList(filteredFinances = null) {
+        const data = filteredFinances || finances;
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const paginatedData = data.slice(startIndex, endIndex);
+
+        const tbody = document.getElementById('financeTableBody');
+        tbody.innerHTML = '';
+
+        if (paginatedData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-12 text-center text-gray-500">暂无财务记录</td></tr>';
+            updatePaginationInfo(0, 0, 0);
+            renderPagination(0);
+            return;
+        }
+
+        paginatedData.forEach(finance => {
+            // 根据类型确定样式
+            const typeClass = finance.type === '收入' ? 'badge-success' : 'badge-danger';
+            const amountDisplay = finance.type === '收入' ? `+¥${finance.amount.toFixed(2)}` : `-¥${finance.amount.toFixed(2)}`;
+
+            const row = document.createElement('tr');
+            row.className = 'table-row-hover';
+            row.innerHTML = `
+        <td class="table-cell font-medium">${finance.id}</td>
+        <td class="table-cell"><span class="badge ${typeClass}">${finance.type}</span></td>
+        <td class="table-cell">${finance.category}</td>
+        <td class="table-cell font-medium">${amountDisplay}</td>
+        <td class="table-cell">${finance.date || '-'}</td>
+        <td class="table-cell">${finance.remark || '-'}</td>
+        <td class="table-cell">
+          <div class="flex space-x-2">
+            <button onclick="openEditModal('${finance.id}')" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50">
+              <i class="fa fa-edit"></i>
+            </button>
+            <button onclick="deleteFinance('${finance.id}')" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50">
+              <i class="fa fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      `;
+            tbody.appendChild(row);
+        });
+
+        updatePaginationInfo(startIndex + 1, Math.min(endIndex, data.length), data.length);
+        renderPagination(data.length);
+    }
+
+    // 更新分页信息
+    function updatePaginationInfo(start, end, total) {
+        document.getElementById('table-info').textContent = `显示 ${start} 到 ${end} 条，共 ${total} 条记录`;
+    }
+
+    // 渲染分页控件
+    function renderPagination(totalItems) {
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+        const pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+
+        if (totalPages <= 1) {
+            return;
+        }
+
+        // 上一页按钮
+        const prevButton = document.createElement('button');
+        prevButton.className = `btn btn-secondary ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}`;
+        prevButton.innerHTML = '<i class="fa fa-chevron-left"></i>';
+        prevButton.disabled = currentPage === 1;
+        prevButton.onclick = () => {
+            if (currentPage > 1) {
+                changePage(currentPage - 1);
+            }
+        };
+        pagination.appendChild(prevButton);
+
+        // 页码
+        for (let i = 1; i <= totalPages; i++) {
+            const pageButton = document.createElement('button');
+            pageButton.className = `btn ${i === currentPage ? 'btn-primary' : 'btn-secondary'} w-10 h-10 flex items-center justify-center`;
+            pageButton.textContent = i;
+            pageButton.onclick = () => changePage(i);
+            pagination.appendChild(pageButton);
+        }
+
+        // 下一页按钮
+        const nextButton = document.createElement('button');
+        nextButton.className = `btn btn-secondary ${currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}`;
+        nextButton.innerHTML = '<i class="fa fa-chevron-right"></i>';
+        nextButton.disabled = currentPage === totalPages;
+        nextButton.onclick = () => {
+            if (currentPage < totalPages) {
+                changePage(currentPage + 1);
+            }
+        };
+        pagination.appendChild(nextButton);
+    }
+
+    // 切换页面
+    function changePage(page) {
+        currentPage = page;
+        renderFinanceList();
+    }
+
+    // 保存财务记录
+    async function saveFinance() {
+        const isAdd = document.getElementById('financeId').value === '';
+        const id = document.getElementById('financeId').value;
+        const recordId = document.getElementById('financeRecordId').value;
+        const type = document.getElementById('financeType').value;
+        const category = document.getElementById('financeCategory').value;
+        const amount = document.getElementById('financeAmount').value;
+        const date = document.getElementById('financeDate').value;
+        const remark = document.getElementById('financeRemark').value;
+
+        if (!recordId || !type || !category || !amount) {
+            alert('请填写必填字段');
+            return;
+        }
+
+        try {
+            // 构造财务数据对象
+            const financeData = {
+                id: recordId,
+                type: type,
+                category: category,
+                amount: parseFloat(amount),
+                date: date,
+                remark: remark
+            };
+
+            let url = `${API_BASE}/finances`;
+            let method = 'POST';
+
+            if (!isAdd) {
+                // 更新现有记录
+                url = `${API_BASE}/finances/${id}`;
+                method = 'PUT';
+            }
+
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(financeData)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                // 操作成功后重新加载数据
+                await loadFinances();
+                closeModal();
+                alert('操作成功');
+            } else {
+                alert(result.message || '操作失败');
+            }
+        } catch (error) {
+            console.error('保存财务记录时发生错误:', error);
+            alert('网络错误，请检查网络连接后重试');
+        }
+    }
+
+    // 打开编辑财务记录模态框
+    async function openEditModal(recordId) {
+        try {
+            const response = await fetch(`${API_BASE}/finances/${recordId}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const finance = await response.json();
+            if (finance) {
+                fillFinanceForm(finance);
+            }
+        } catch (error) {
+            console.error('获取财务记录信息时发生错误:', error);
+            alert('获取财务记录信息时发生错误，请稍后重试');
+        }
+    }
+
+    // 填充财务记录表单数据
+    function fillFinanceForm(finance) {
+        document.getElementById('modalTitle').textContent = '编辑财务记录';
+        document.getElementById('financeId').value = finance.id;
+        document.getElementById('financeRecordId').value = finance.id;
+        document.getElementById('financeType').value = finance.type;
+        document.getElementById('financeCategory').value = finance.category;
+        document.getElementById('financeAmount').value = finance.amount;
+        document.getElementById('financeDate').value = finance.date || '';
+        document.getElementById('financeRemark').value = finance.remark || '';
+
+        const modal = document.getElementById('financeModal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.querySelector('div > div');
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 删除财务记录
+    async function deleteFinance(recordId) {
+        if (!confirm('确定要删除这条财务记录吗？')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/finances/${recordId}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                // 删除成功后重新加载数据
+                loadFinances();
+                alert('删除成功');
+            } else {
+                alert(result.message || '删除失败');
+            }
+        } catch (error) {
+            console.error('删除财务记录时发生错误:', error);
+            alert('删除财务记录时发生错误，请稍后重试');
+        }
+    }
+
+    // 清空表单
+    function clearForm() {
+        document.getElementById('financeForm').reset();
+        document.getElementById('financeId').value = '';
+    }
+
+    // 搜索财务记录
+    async function searchFinances() {
+        const recordId = document.getElementById('searchId').value;
+        const type = document.getElementById('searchType').value;
+        const category = document.getElementById('searchCategory').value;
+        const date = document.getElementById('searchDate').value;
+
+        try {
+            const params = new URLSearchParams();
+            if (recordId) params.append('id', recordId);
+            if (type) params.append('type', type);
+            if (category) params.append('category', category);
+            if (date) params.append('date', date);
+
+            const response = await fetch(`${API_BASE}/finances/search?${params.toString()}`);
+            const filteredFinances = await response.json();
+
+            currentPage = 1;
+            renderFinanceList(filteredFinances);
+        } catch (error) {
+            console.error('搜索财务记录时发生错误:', error);
+            alert('搜索财务记录时发生错误，请稍后重试');
+        }
+    }
+
+    // 显示报表
+    function showReport(reportType) {
+        const reportSection = document.getElementById('reportSection');
+        const reportContent = document.getElementById('reportContent');
+        const reportTitle = document.getElementById('reportTitle');
+
+        // 根据不同类型的报表设置标题和内容
+        switch (reportType) {
+            case 'income':
+                reportTitle.textContent = '收入明细报表';
+                reportContent.innerHTML = generateIncomeReport();
+                break;
+            case 'expense':
+                reportTitle.textContent = '支出明细报表';
+                reportContent.innerHTML = generateExpenseReport();
+                break;
+            case 'net':
+                reportTitle.textContent = '净收入趋势报表';
+                reportContent.innerHTML = generateNetIncomeReport();
+                break;
+            case 'profit':
+                reportTitle.textContent = '利润率分析报表';
+                reportContent.innerHTML = generateProfitReport();
+                break;
+            default:
+                return;
+        }
+
+        // 显示报表区域
+        reportSection.classList.remove('hidden');
+    }
+
+    // 生成收入明细报表
+    function generateIncomeReport() {
+        const incomeData = finances.filter(f => f.type === '收入');
+        let totalIncome = 0;
+
+        let html = `
+      <div class="mb-6">
+        <h4 class="font-medium text-lg mb-4">收入汇总</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    `;
+
+        // 按分类统计收入
+        const categoryTotals = {};
+        incomeData.forEach(item => {
+            totalIncome += item.amount;
+            if (!categoryTotals[item.category]) {
+                categoryTotals[item.category] = 0;
+            }
+            categoryTotals[item.category] += item.amount;
+        });
+
+        for (const [category, amount] of Object.entries(categoryTotals)) {
+            const percentage = ((amount / totalIncome) * 100).toFixed(1);
+            html += `
+        <div class="bg-green-50 p-4 rounded-xl">
+          <div class="font-medium">${category}</div>
+          <div class="text-2xl font-bold text-green-600">¥${amount.toFixed(2)}</div>
+          <div class="text-sm text-on-surface">${percentage}% of total</div>
+        </div>
+      `;
+        }
+
+        html += `
+        </div>
+        <div class="bg-gray-50 p-5 rounded-xl">
+          <div class="flex justify-between items-center">
+            <span class="font-medium">总收入:</span>
+            <span class="text-xl font-bold text-green-600">¥${totalIncome.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="font-medium text-lg mb-4">收入明细</h4>
+      <div class="overflow-x-auto rounded-lg border border-gray-100">
+        <table class="w-full table-auto">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="table-header">记录ID</th>
+              <th class="table-header">分类</th>
+              <th class="table-header">金额</th>
+              <th class="table-header">日期</th>
+              <th class="table-header">备注</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+    `;
+
+        incomeData.forEach(item => {
+            html += `
+        <tr class="table-row-hover">
+          <td class="table-cell">${item.id}</td>
+          <td class="table-cell">${item.category}</td>
+          <td class="table-cell font-medium">¥${item.amount.toFixed(2)}</td>
+          <td class="table-cell">${item.date || '-'}</td>
+          <td class="table-cell">${item.remark || '-'}</td>
+        </tr>
+      `;
+        });
+
+        html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+        return html;
+    }
+
+    // 生成支出明细报表
+    function generateExpenseReport() {
+        const expenseData = finances.filter(f => f.type === '支出');
+        let totalExpense = 0;
+
+        let html = `
+      <div class="mb-6">
+        <h4 class="font-medium text-lg mb-4">支出汇总</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    `;
+
+        // 按分类统计支出
+        const categoryTotals = {};
+        expenseData.forEach(item => {
+            totalExpense += item.amount;
+            if (!categoryTotals[item.category]) {
+                categoryTotals[item.category] = 0;
+            }
+            categoryTotals[item.category] += item.amount;
+        });
+
+        for (const [category, amount] of Object.entries(categoryTotals)) {
+            const percentage = ((amount / totalExpense) * 100).toFixed(1);
+            html += `
+        <div class="bg-red-50 p-4 rounded-xl">
+          <div class="font-medium">${category}</div>
+          <div class="text-2xl font-bold text-red-600">¥${amount.toFixed(2)}</div>
+          <div class="text-sm text-on-surface">${percentage}% of total</div>
+        </div>
+      `;
+        }
+
+        html += `
+        </div>
+        <div class="bg-gray-50 p-5 rounded-xl">
+          <div class="flex justify-between items-center">
+            <span class="font-medium">总支出:</span>
+            <span class="text-xl font-bold text-red-600">¥${totalExpense.toFixed(2)}</span>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="font-medium text-lg mb-4">支出明细</h4>
+      <div class="overflow-x-auto rounded-lg border border-gray-100">
+        <table class="w-full table-auto">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="table-header">记录ID</th>
+              <th class="table-header">分类</th>
+              <th class="table-header">金额</th>
+              <th class="table-header">日期</th>
+              <th class="table-header">备注</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+    `;
+
+        expenseData.forEach(item => {
+            html += `
+        <tr class="table-row-hover">
+          <td class="table-cell">${item.id}</td>
+          <td class="table-cell">${item.category}</td>
+          <td class="table-cell font-medium">¥${item.amount.toFixed(2)}</td>
+          <td class="table-cell">${item.date || '-'}</td>
+          <td class="table-cell">${item.remark || '-'}</td>
+        </tr>
+      `;
+        });
+
+        html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+        return html;
+    }
+
+    // 生成净收入趋势报表
+    function generateNetIncomeReport() {
+        // 按月份分组计算净收入
+        const monthlyData = {};
+
+        finances.forEach(item => {
+            if (item.date) {
+                const month = item.date.substring(0, 7); // YYYY-MM
+                if (!monthlyData[month]) {
+                    monthlyData[month] = {income: 0, expense: 0};
+                }
+
+                if (item.type === '收入') {
+                    monthlyData[month].income += item.amount;
+                } else {
+                    monthlyData[month].expense += item.amount;
+                }
+            }
+        });
+
+        let html = `
+      <h4 class="font-medium text-lg mb-4">月度净收入趋势</h4>
+      <div class="overflow-x-auto rounded-lg border border-gray-100 mb-6">
+        <table class="w-full table-auto">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="table-header">月份</th>
+              <th class="table-header">收入</th>
+              <th class="table-header">支出</th>
+              <th class="table-header">净收入</th>
+              <th class="table-header">趋势</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+    `;
+
+        Object.keys(monthlyData).sort().forEach(month => {
+            const data = monthlyData[month];
+            const netIncome = data.income - data.expense;
+            const netClass = netIncome >= 0 ? 'text-green-600' : 'text-red-600';
+
+            html += `
+        <tr class="table-row-hover">
+          <td class="table-cell font-medium">${month}</td>
+          <td class="table-cell">¥${data.income.toFixed(2)}</td>
+          <td class="table-cell">¥${data.expense.toFixed(2)}</td>
+          <td class="table-cell font-medium ${netClass}">¥${netIncome.toFixed(2)}</td>
+          <td class="table-cell">
+            <span class="${netIncome >= 0 ? 'text-green-600' : 'text-red-600'}">
+              <i class="fa ${netIncome >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'} mr-1"></i>
+              ${netIncome >= 0 ? '盈' : '亏'}
+            </span>
+          </td>
+        </tr>
+      `;
+        });
+
+        html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+        return html;
+    }
+
+    // 生成利润率分析报表
+    function generateProfitReport() {
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        finances.forEach(item => {
+            if (item.type === '收入') {
+                totalIncome += item.amount;
+            } else {
+                totalExpense += item.amount;
+            }
+        });
+
+        const netIncome = totalIncome - totalExpense;
+        const profitRate = totalIncome > 0 ? (netIncome / totalIncome * 100) : 0;
+
+        let rateClass = '';
+        let rateText = '';
+        if (profitRate >= 30) {
+            rateClass = 'text-green-600';
+            rateText = '优秀';
+        } else if (profitRate >= 10) {
+            rateClass = 'text-yellow-600';
+            rateText = '良好';
+        } else {
+            rateClass = 'text-red-600';
+            rateText = '需改善';
+        }
+
+        let html = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-blue-50 p-6 rounded-xl">
+          <div class="text-center">
+            <div class="text-4xl font-bold ${rateClass}">${profitRate.toFixed(1)}%</div>
+            <div class="text-lg mt-2">利润率</div>
+            <div class="mt-1 ${rateClass}">${rateText}</div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 p-6 rounded-xl">
+          <div class="space-y-4">
+            <div class="flex justify-between">
+              <span>总收入:</span>
+              <span class="font-medium">¥${totalIncome.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>总支出:</span>
+              <span class="font-medium">¥${totalExpense.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>净收入:</span>
+              <span class="font-medium">¥${netIncome.toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="font-medium text-lg mb-4">分类利润率分析</h4>
+      <div class="overflow-x-auto rounded-lg border border-gray-100">
+        <table class="w-full table-auto">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="table-header">分类</th>
+              <th class="table-header">收入</th>
+              <th class="table-header">支出</th>
+              <th class="table-header">利润</th>
+              <th class="table-header">利润率</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+    `;
+
+        // 按分类统计
+        const categoryStats = {};
+        finances.forEach(item => {
+            if (!categoryStats[item.category]) {
+                categoryStats[item.category] = {income: 0, expense: 0};
+            }
+
+            if (item.type === '收入') {
+                categoryStats[item.category].income += item.amount;
+            } else {
+                categoryStats[item.category].expense += item.amount;
+            }
+        });
+
+        Object.entries(categoryStats).forEach(([category, stats]) => {
+            const profit = stats.income - stats.expense;
+            const categoryProfitRate = stats.income > 0 ? (profit / stats.income * 100) : 0;
+            const profitClass = profit >= 0 ? 'text-green-600' : 'text-red-600';
+            const rateClass = categoryProfitRate >= 20 ? 'text-green-600' :
+                categoryProfitRate >= 5 ? 'text-yellow-600' : 'text-red-600';
+
+            html += `
+        <tr class="table-row-hover">
+          <td class="table-cell font-medium">${category}</td>
+          <td class="table-cell">¥${stats.income.toFixed(2)}</td>
+          <td class="table-cell">¥${stats.expense.toFixed(2)}</td>
+          <td class="table-cell font-medium ${profitClass}">¥${profit.toFixed(2)}</td>
+          <td class="table-cell font-medium ${rateClass}">${categoryProfitRate.toFixed(1)}%</td>
+        </tr>
+      `;
+        });
+
+        html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+        return html;
+    }
+
+    // 关闭报表
+    function closeReport() {
+        document.getElementById('reportSection').classList.add('hidden');
+    }
+
+    // 打开预算管理模态框
+    function openBudgetModal() {
+        const modal = document.getElementById('budgetModal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.querySelector('div > div');
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭预算管理模态框
+    function closeBudgetModal() {
+        const modal = document.getElementById('budgetModal');
+        const modalContent = modal.querySelector('div > div');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+
+    // 打开添加预算模态框
+    function openAddBudgetModal() {
+        document.getElementById('budgetModalTitle').textContent = '新增预算';
+        clearBudgetForm();
+        const modal = document.getElementById('addBudgetModal');
+        modal.classList.remove('hidden');
+
+        // 触发动画
+        setTimeout(() => {
+            const modalContent = modal.querySelector('div > div');
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    // 关闭添加预算模态框
+    function closeAddBudgetModal() {
+        const modal = document.getElementById('addBudgetModal');
+        const modalContent = modal.querySelector('div > div');
+        modalContent.classList.remove('scale-100', 'opacity-100');
+        modalContent.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    // 清空预算表单
+    function clearBudgetForm() {
+        document.getElementById('budgetForm').reset();
+        document.getElementById('budgetId').value = '';
+    }
+
+    // 保存预算
+    async function saveBudget() {
+        const isAdd = document.getElementById('budgetId').value === '';
+        const id = document.getElementById('budgetId').value;
+        const budgetName = document.getElementById('budgetName').value;
+        const budgetYear = document.getElementById('budgetYear').value;
+        const budgetMonth = document.getElementById('budgetMonth').value;
+        const budgetCategory = document.getElementById('budgetCategory').value;
+        const budgetAmount = document.getElementById('budgetAmount').value;
+
+        if (!budgetName || !budgetYear || !budgetCategory || !budgetAmount) {
+            alert('请填写必填字段');
+            return;
+        }
+
+        try {
+            // 构造预算数据对象
+            const budgetData = {
+                budgetName: budgetName,
+                budgetYear: parseInt(budgetYear),
+                budgetMonth: budgetMonth ? parseInt(budgetMonth) : null,
+                category: budgetCategory,
+                budgetAmount: parseFloat(budgetAmount),
+                actualAmount: 0.00,
+                status: 1
+            };
+
+            let url = `${API_BASE}/budgets`;
+            let method = 'POST';
+
+            if (!isAdd) {
+                // 更新现有记录
+                url = `${API_BASE}/budgets/${id}`;
+                method = 'PUT';
+            }
+
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(budgetData)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                // 操作成功后重新加载数据
+                await loadBudgets();
+                closeAddBudgetModal();
+                alert('操作成功');
+            } else {
+                alert(result.message || '操作失败');
+            }
+        } catch (error) {
+            console.error('保存预算时发生错误:', error);
+            alert('网络错误，请检查网络连接后重试');
+        }
+    }
+
+    // 渲染预算列表（带分页功能）
+    function renderBudgetList() {
+        const startIndex = (currentBudgetPage - 1) * budgetItemsPerPage;
+        const endIndex = startIndex + budgetItemsPerPage;
+        const paginatedBudgets = budgets.slice(startIndex, endIndex);
+
+        const tbody = document.getElementById('budgetTableBody');
+        tbody.innerHTML = '';
+
+        if (paginatedBudgets.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-12 text-center text-gray-500">暂无预算记录</td></tr>';
+            updateBudgetPaginationInfo(0, 0, 0);
+            renderBudgetPagination(0);
+            return;
+        }
+
+        paginatedBudgets.forEach(budget => {
+            const executionRate = budget.budgetAmount > 0 ? (budget.actualAmount / budget.budgetAmount * 100).toFixed(1) : 0;
+            let rateClass = '';
+            if (executionRate <= 80) {
+                rateClass = 'text-green-600';
+            } else if (executionRate <= 100) {
+                rateClass = 'text-yellow-600';
+            } else {
+                rateClass = 'text-red-600';
+            }
+
+            const row = document.createElement('tr');
+            row.className = 'table-row-hover';
+            row.innerHTML = `
+        <td class="table-cell">${budget.budgetName}</td>
+        <td class="table-cell">${budget.budgetYear}</td>
+        <td class="table-cell">${budget.budgetMonth ? budget.budgetMonth + '月' : '全年'}</td>
+        <td class="table-cell">${budget.category}</td>
+        <td class="table-cell">¥${budget.budgetAmount.toFixed(2)}</td>
+        <td class="table-cell">¥${budget.actualAmount.toFixed(2)}</td>
+        <td class="table-cell font-medium ${rateClass}">${executionRate}%</td>
+        <td class="table-cell">
+          <div class="flex space-x-2">
+            <button onclick="editBudget(${budget.id})" class="text-blue-600 hover:text-blue-800 p-2 rounded-lg hover:bg-blue-50">
+              <i class="fa fa-edit"></i>
+            </button>
+            <button onclick="deleteBudget(${budget.id})" class="text-red-600 hover:text-red-800 p-2 rounded-lg hover:bg-red-50">
+              <i class="fa fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      `;
+            tbody.appendChild(row);
+        });
+
+        updateBudgetPaginationInfo(startIndex + 1, Math.min(endIndex, budgets.length), budgets.length);
+        renderBudgetPagination(budgets.length);
+    }
+
+    // 更新预算分页信息
+    function updateBudgetPaginationInfo(start, end, total) {
+        document.getElementById('budget-table-info').textContent = `显示 ${start} 到 ${end} 条，共 ${total} 条记录`;
+    }
+
+    // 渲染预算分页控件
+    function renderBudgetPagination(totalItems) {
+        const totalPages = Math.ceil(totalItems / budgetItemsPerPage);
+        const pagination = document.getElementById('budget-pagination');
+        pagination.innerHTML = '';
+
+        if (totalPages <= 1) {
+            return;
+        }
+
+        // 上一页按钮
+        const prevButton = document.createElement('button');
+        prevButton.className = `btn btn-secondary ${currentBudgetPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}`;
+        prevButton.innerHTML = '<i class="fa fa-chevron-left"></i>';
+        prevButton.disabled = currentBudgetPage === 1;
+        prevButton.onclick = () => {
+            if (currentBudgetPage > 1) {
+                changeBudgetPage(currentBudgetPage - 1);
+            }
+        };
+        pagination.appendChild(prevButton);
+
+        // 页码
+        for (let i = 1; i <= totalPages; i++) {
+            const pageButton = document.createElement('button');
+            pageButton.className = `btn ${i === currentBudgetPage ? 'btn-primary' : 'btn-secondary'} w-10 h-10 flex items-center justify-center`;
+            pageButton.textContent = i;
+            pageButton.onclick = () => changeBudgetPage(i);
+            pagination.appendChild(pageButton);
+        }
+
+        // 下一页按钮
+        const nextButton = document.createElement('button');
+        nextButton.className = `btn btn-secondary ${currentBudgetPage === totalPages ? 'opacity-50 cursor-not-allowed' : ''}`;
+        nextButton.innerHTML = '<i class="fa fa-chevron-right"></i>';
+        nextButton.disabled = currentBudgetPage === totalPages;
+        nextButton.onclick = () => {
+            if (currentBudgetPage < totalPages) {
+                changeBudgetPage(currentBudgetPage + 1);
+            }
+        };
+        pagination.appendChild(nextButton);
+    }
+
+    // 切换预算页面
+    function changeBudgetPage(page) {
+        currentBudgetPage = page;
+        renderBudgetList();
+    }
+
+    // 编辑预算
+    async function editBudget(id) {
+        try {
+            const response = await fetch(`${API_BASE}/budgets/${id}`);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            const budget = await response.json();
+            if (budget) {
+                document.getElementById('budgetModalTitle').textContent = '编辑预算';
+                document.getElementById('budgetId').value = budget.id;
+                document.getElementById('budgetName').value = budget.budgetName;
+                document.getElementById('budgetYear').value = budget.budgetYear;
+                document.getElementById('budgetMonth').value = budget.budgetMonth || '';
+                document.getElementById('budgetCategory').value = budget.category;
+                document.getElementById('budgetAmount').value = budget.budgetAmount;
+
+                const modal = document.getElementById('addBudgetModal');
+                modal.classList.remove('hidden');
+
+                // 触发动画
+                setTimeout(() => {
+                    const modalContent = modal.querySelector('div > div');
+                    modalContent.classList.remove('scale-95', 'opacity-0');
+                    modalContent.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+        } catch (error) {
+            console.error('获取预算信息时发生错误:', error);
+            alert('获取预算信息时发生错误，请稍后重试');
+        }
+    }
+
+    // 删除预算
+    async function deleteBudget(id) {
+        if (!confirm('确定要删除这条预算记录吗？')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/budgets/${id}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                await loadBudgets();
+                alert('删除成功');
+            } else {
+                alert(result.message || '删除失败');
+            }
+        } catch (error) {
+            console.error('删除预算时发生错误:', error);
+            alert('删除预算时发生错误，请稍后重试');
+        }
+    }
+
+    // 显示预算执行报表
+    function showBudgetReport() {
+        const reportSection = document.getElementById('reportSection');
+        const reportContent = document.getElementById('reportContent');
+        const reportTitle = document.getElementById('reportTitle');
+
+        reportTitle.textContent = '预算执行情况报表';
+        reportContent.innerHTML = generateBudgetReport();
+        reportSection.classList.remove('hidden');
+    }
+
+    // 生成预算执行报表
+    function generateBudgetReport() {
+        let html = `
+      <div class="mb-6">
+        <h4 class="font-medium text-lg mb-4">预算执行概览</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    `;
+
+        // 计算总体预算执行情况
+        let totalBudget = 0;
+        let totalActual = 0;
+
+        budgets.forEach(budget => {
+            totalBudget += budget.budgetAmount;
+            totalActual += budget.actualAmount;
+        });
+
+        const totalExecutionRate = totalBudget > 0 ? (totalActual / totalBudget * 100).toFixed(1) : 0;
+        let overallClass = '';
+        if (totalExecutionRate <= 80) {
+            overallClass = 'text-green-600';
+        } else if (totalExecutionRate <= 100) {
+            overallClass = 'text-yellow-600';
+        } else {
+            overallClass = 'text-red-600';
+        }
+
+        // 修复CSS类名错误
+        const bgColorClass = totalExecutionRate <= 80 ? 'green' :
+            totalExecutionRate <= 100 ? 'yellow' : 'red';
+
+        html += `
+      <div class="bg-purple-50 p-4 rounded-xl">
+        <div class="font-medium">总预算</div>
+        <div class="text-2xl font-bold text-purple-600">¥${totalBudget.toFixed(2)}</div>
+      </div>
+      <div class="bg-blue-50 p-4 rounded-xl">
+        <div class="font-medium">实际支出</div>
+        <div class="text-2xl font-bold text-blue-600">¥${totalActual.toFixed(2)}</div>
+      </div>
+      <div class="bg-${bgColorClass}-50 p-4 rounded-xl">
+        <div class="font-medium">执行率</div>
+        <div class="text-2xl font-bold ${overallClass}">${totalExecutionRate}%</div>
+      </div>
+    `;
+
+        html += `
+        </div>
+      </div>
+
+      <h4 class="font-medium text-lg mb-4">预算执行明细</h4>
+      <div class="overflow-x-auto rounded-lg border border-gray-100">
+        <table class="w-full table-auto">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="table-header">预算名称</th>
+              <th class="table-header">年度</th>
+              <th class="table-header">月份</th>
+              <th class="table-header">类别</th>
+              <th class="table-header">预算金额</th>
+              <th class="table-header">实际金额</th>
+              <th class="table-header">执行率</th>
+              <th class="table-header">状态</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+    `;
+
+        budgets.forEach(budget => {
+            const executionRate = budget.budgetAmount > 0 ? (budget.actualAmount / budget.budgetAmount * 100).toFixed(1) : 0;
+            let rateClass = '';
+            let statusText = '';
+
+            // 统一判断标准
+            if (executionRate <= 80) {
+                rateClass = 'text-green-600';
+                statusText = '正常';
+            } else if (executionRate <= 100) {
+                rateClass = 'text-yellow-600';
+                statusText = '预警';
+            } else {
+                rateClass = 'text-red-600';
+                statusText = '超支';
+            }
+
+            html += `
+        <tr class="table-row-hover">
+          <td class="table-cell">${budget.budgetName}</td>
+          <td class="table-cell">${budget.budgetYear}</td>
+          <td class="table-cell">${budget.budgetMonth ? budget.budgetMonth + '月' : '全年'}</td>
+          <td class="table-cell">${budget.category}</td>
+          <td class="table-cell">¥${budget.budgetAmount.toFixed(2)}</td>
+          <td class="table-cell">¥${budget.actualAmount.toFixed(2)}</td>
+          <td class="table-cell font-medium ${rateClass}">${executionRate}%</td>
+          <td class="table-cell"><span class="badge ${executionRate <= 80 ? 'badge-success' : executionRate <= 100 ? 'badge-warning' : 'badge-danger'}">${statusText}</span></td>
+        </tr>
+      `;
+        });
+
+        html += `
+          </tbody>
+        </table>
+      </div>
+    `;
+
+        return html;
+    }
+</script>
+
+<style>
+    @keyframes fade-in-up {
+        0% {
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fade-in-up 0.3s ease-out forwards;
+    }
+</style>
+</body>
+</html>

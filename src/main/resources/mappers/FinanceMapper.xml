@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.mapper.FinanceMapper">
+    <!-- FinanceRecord 相关操作 -->
+    <insert id="insertFinanceRecord">
+        INSERT INTO finance_records (id, type, category, amount, record_date, remark)
+        VALUES (#{id}, #{type}, #{category}, #{amount}, #{date}, #{remark})
+    </insert>
+
+    <select id="findAllFinanceRecords" resultType="org.example.pojo.FinanceRecord">
+        SELECT id, type, category, amount, record_date as date, remark
+        FROM finance_records
+    </select>
+
+    <select id="findFinanceRecordById" resultType="org.example.pojo.FinanceRecord">
+        SELECT id, type, category, amount, record_date as date, remark
+        FROM finance_records
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateFinanceRecord">
+        UPDATE finance_records
+        SET type        = #{type},
+            category    = #{category},
+            amount      = #{amount},
+            record_date = #{date},
+            remark      = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteFinanceRecord">
+        DELETE
+        FROM finance_records
+        WHERE id = #{id}
+    </delete>
+
+    <select id="searchFinanceRecords" resultType="org.example.pojo.FinanceRecord">
+        SELECT id, type, category, amount, record_date as date, remark
+        FROM finance_records
+        WHERE 1=1
+        <if test="id != null and id != ''">
+            AND id LIKE CONCAT('%', #{id}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND type = #{type}
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+        <if test="date != null and date != ''">
+            AND record_date = #{date}
+        </if>
+    </select>
+
+    <!-- Budget 相关操作 -->
+    <insert id="insertBudget">
+        INSERT INTO budgets (budget_name, budget_year, budget_month, category, budget_amount, actual_amount, status)
+        VALUES (#{budgetName}, #{budgetYear}, #{budgetMonth}, #{category}, #{budgetAmount}, #{actualAmount}, #{status})
+    </insert>
+
+    <select id="findAllBudgets" resultType="org.example.pojo.Budget">
+        SELECT id,
+               budget_name,
+               budget_year,
+               budget_month,
+               category,
+               budget_amount,
+               actual_amount,
+               status
+        FROM budgets
+    </select>
+
+    <select id="findBudgetById" resultType="org.example.pojo.Budget">
+        SELECT id,
+               budget_name   as budgetName,
+               budget_year   as budgetYear,
+               budget_month  as budgetMonth,
+               category,
+               budget_amount as budgetAmount,
+               actual_amount as actualAmount,
+               status
+        FROM budgets
+        WHERE id = #{id}
+    </select>
+
+
+    <update id="updateBudget">
+        UPDATE budgets
+        SET budget_name   = #{budgetName},
+            budget_year   = #{budgetYear},
+            budget_month  = #{budgetMonth},
+            category      = #{category},
+            budget_amount = #{budgetAmount},
+            actual_amount = #{actualAmount},
+            status        = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteBudget">
+        DELETE
+        FROM budgets
+        WHERE id = #{id}
+    </delete>
+</mapper>

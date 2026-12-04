@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.mapper.InventoryMapper">
+
+    <resultMap id="InventoryResultMap" type="org.example.pojo.Inventory">
+        <id property="id" column="id"/>
+        <result property="materialId" column="material_id"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="productionDate" column="production_date"/>
+        <result property="expiryDate" column="expiry_date"/>
+        <result property="quantity" column="quantity"/>
+        <result property="costPrice" column="cost_price"/>
+        <result property="totalValue" column="total_value"/>
+        <result property="stockPosition" column="stock_position"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- Material 物资管理结果映射 -->
+    <resultMap id="MaterialResultMap" type="org.example.pojo.Material">
+        <id property="id" column="id"/>
+        <result property="materialNo" column="material_no"/>
+        <result property="materialName" column="material_name"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="specification" column="specification"/>
+        <result property="unit" column="unit"/>
+        <result property="supplier" column="supplier"/>
+        <result property="supplierContact" column="supplier_contact"/>
+        <result property="safeStock" column="safe_stock"/>
+        <result property="shelfLife" column="shelf_life"/>
+        <result property="storageCondition" column="storage_condition"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- MaterialCategory 物资分类结果映射 -->
+    <resultMap id="MaterialCategoryResultMap" type="org.example.pojo.MaterialCategory">
+        <id property="id" column="id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="description" column="description"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!-- Warehouse 仓库管理结果映射 -->
+    <resultMap id="WarehouseResultMap" type="org.example.pojo.Warehouse">
+        <id property="id" column="id"/>
+        <result property="warehouseNo" column="warehouse_no"/>
+        <result property="warehouseName" column="warehouse_name"/>
+        <result property="location" column="location"/>
+        <result property="area" column="area"/>
+        <result property="administrator" column="administrator"/>
+        <result property="phone" column="phone"/>
+        <result property="storageCondition" column="storage_condition"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- InboundOrder 入库单结果映射 -->
+    <resultMap id="InboundOrderResultMap" type="org.example.pojo.InboundOrder">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="materialId" column="material_id"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="quantity" column="quantity"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="supplier" column="supplier"/>
+        <result property="inboundTime" column="inbound_time"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="remarks" column="remarks"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!-- OutboundOrder 出库单结果映射 -->
+    <resultMap id="OutboundOrderResultMap" type="org.example.pojo.OutboundOrder">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="warehouseId" column="warehouse_id"/>
+        <result property="materialId" column="material_id"/>
+        <result property="batchNo" column="batch_no"/>
+        <result property="quantity" column="quantity"/>
+        <result property="purpose" column="purpose"/>
+        <result property="recipient" column="recipient"/>
+        <result property="outboundTime" column="outbound_time"/>
+        <result property="operatorId" column="operator_id"/>
+        <result property="remarks" column="remarks"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!-- 获取预警库存-->
+    <select id="countWarningInventories" resultType="int">
+        SELECT COUNT(*) FROM inventory i
+                                 JOIN material m ON i.material_id = m.id
+        WHERE i.quantity <![CDATA[ <= ]]> m.safe_stock
+    </select>
+
+    <!-- Inventory 库存管理 -->
+    <select id="selectAll" resultMap="InventoryResultMap">
+        SELECT * FROM inventory
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM inventory
+    </select>
+
+    <insert id="insert" parameterType="org.example.pojo.Inventory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO inventory(material_id, warehouse_id, batch_no, production_date,
+                              expiry_date, quantity, cost_price, total_value, stock_position)
+        VALUES (#{materialId}, #{warehouseId}, #{batchNo}, #{productionDate},
+                #{expiryDate}, #{quantity}, #{costPrice}, #{totalValue}, #{stockPosition})
+    </insert>
+
+    <update id="update" parameterType="org.example.pojo.Inventory">
+        UPDATE inventory
+        SET material_id = #{materialId},
+            warehouse_id = #{warehouseId},
+            batch_no = #{batchNo},
+            production_date = #{productionDate},
+            expiry_date = #{expiryDate},
+            quantity = #{quantity},
+            cost_price = #{costPrice},
+            total_value = #{totalValue},
+            stock_position = #{stockPosition},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultMap="InventoryResultMap">
+        SELECT * FROM inventory WHERE id = #{id}
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM inventory WHERE id = #{id}
+    </delete>
+
+    <select id="searchByKeyword" resultMap="InventoryResultMap">
+        SELECT i.* FROM inventory i
+                            LEFT JOIN material m ON i.material_id = m.id
+                            LEFT JOIN warehouse w ON i.warehouse_id = w.id
+        WHERE m.material_name LIKE CONCAT('%', #{keyword}, '%')
+           OR w.warehouse_name LIKE CONCAT('%', #{keyword}, '%')
+           OR i.batch_no LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- Material 物资管理 -->
+    <select id="selectAllMaterials" resultMap="MaterialResultMap">
+        SELECT * FROM material
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countMaterials" resultType="int">
+        SELECT COUNT(*) FROM material
+    </select>
+
+    <insert id="insertMaterial" parameterType="org.example.pojo.Material" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO material(material_no, material_name, category_id, specification, unit,
+                             supplier, supplier_contact, safe_stock, shelf_life, storage_condition,
+                             description)
+        VALUES (#{materialNo}, #{materialName}, #{categoryId}, #{specification}, #{unit},
+                #{supplier}, #{supplierContact}, #{safeStock}, #{shelfLife}, #{storageCondition},
+                #{description})
+    </insert>
+
+    <update id="updateMaterial" parameterType="org.example.pojo.Material">
+        UPDATE material
+        SET material_no = #{materialNo},
+            material_name = #{materialName},
+            category_id = #{categoryId},
+            specification = #{specification},
+            unit = #{unit},
+            supplier = #{supplier},
+            supplier_contact = #{supplierContact},
+            safe_stock = #{safeStock},
+            shelf_life = #{shelfLife},
+            storage_condition = #{storageCondition},
+            description = #{description},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectMaterialById" resultMap="MaterialResultMap">
+        SELECT * FROM material WHERE id = #{id}
+    </select>
+
+    <delete id="deleteMaterialById">
+        DELETE FROM material WHERE id = #{id}
+    </delete>
+
+    <select id="searchMaterialsByKeyword" resultMap="MaterialResultMap">
+        SELECT * FROM material
+        WHERE material_no LIKE CONCAT('%', #{keyword}, '%')
+           OR material_name LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- MaterialCategory 物资分类 -->
+    <select id="selectAllCategories" resultMap="MaterialCategoryResultMap">
+        SELECT * FROM material_category
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countCategories" resultType="int">
+        SELECT COUNT(*) FROM material_category
+    </select>
+
+    <insert id="insertCategory" parameterType="org.example.pojo.MaterialCategory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO material_category(category_name, parent_id, description, sort_order)
+        VALUES (#{categoryName}, #{parentId}, #{description}, #{sortOrder})
+    </insert>
+
+    <update id="updateCategory" parameterType="org.example.pojo.MaterialCategory">
+        UPDATE material_category
+        SET category_name = #{categoryName},
+            parent_id = #{parentId},
+            description = #{description},
+            sort_order = #{sortOrder},
+            create_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectCategoryById" resultMap="MaterialCategoryResultMap">
+        SELECT * FROM material_category WHERE id = #{id}
+    </select>
+
+    <delete id="deleteCategoryById">
+        DELETE FROM material_category WHERE id = #{id}
+    </delete>
+
+    <select id="searchCategoriesByKeyword" resultMap="MaterialCategoryResultMap">
+        SELECT * FROM material_category
+        WHERE category_name LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- Warehouse 仓库管理 -->
+    <select id="selectAllWarehouses" resultMap="WarehouseResultMap">
+        SELECT * FROM warehouse
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countWarehouses" resultType="int">
+        SELECT COUNT(*) FROM warehouse
+    </select>
+
+    <insert id="insertWarehouse" parameterType="org.example.pojo.Warehouse" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO warehouse(warehouse_no, warehouse_name, location, area, administrator,
+                              phone, storage_condition, status)
+        VALUES (#{warehouseNo}, #{warehouseName}, #{location}, #{area}, #{administrator},
+                #{phone}, #{storageCondition}, #{status})
+    </insert>
+
+    <update id="updateWarehouse" parameterType="org.example.pojo.Warehouse">
+        UPDATE warehouse
+        SET warehouse_no = #{warehouseNo},
+            warehouse_name = #{warehouseName},
+            location = #{location},
+            area = #{area},
+            administrator = #{administrator},
+            phone = #{phone},
+            storage_condition = #{storageCondition},
+            status = #{status},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectWarehouseById" resultMap="WarehouseResultMap">
+        SELECT * FROM warehouse WHERE id = #{id}
+    </select>
+
+    <delete id="deleteWarehouseById">
+        DELETE FROM warehouse WHERE id = #{id}
+    </delete>
+
+    <select id="searchWarehousesByKeyword" resultMap="WarehouseResultMap">
+        SELECT * FROM warehouse
+        WHERE warehouse_no LIKE CONCAT('%', #{keyword}, '%')
+           OR warehouse_name LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- InboundOrder 入库单 -->
+    <select id="selectAllInbounds" resultMap="InboundOrderResultMap">
+        SELECT * FROM inbound_order
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countInbounds" resultType="int">
+        SELECT COUNT(*) FROM inbound_order
+    </select>
+
+    <insert id="insertInbound" parameterType="org.example.pojo.InboundOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO inbound_order(order_no, warehouse_id, material_id, batch_no, quantity,
+                                  unit_price, total_amount, supplier, inbound_time, operator_id,
+                                  remarks, status)
+        VALUES (#{orderNo}, #{warehouseId}, #{materialId}, #{batchNo}, #{quantity},
+                #{unitPrice}, #{totalAmount}, #{supplier}, #{inboundTime}, #{operatorId},
+                #{remarks}, #{status})
+    </insert>
+
+    <update id="updateInbound" parameterType="org.example.pojo.InboundOrder">
+        UPDATE inbound_order
+        SET order_no = #{orderNo},
+            warehouse_id = #{warehouseId},
+            material_id = #{materialId},
+            batch_no = #{batchNo},
+            quantity = #{quantity},
+            unit_price = #{unitPrice},
+            total_amount = #{totalAmount},
+            supplier = #{supplier},
+            inbound_time = #{inboundTime},
+            operator_id = #{operatorId},
+            remarks = #{remarks},
+            status = #{status},
+            create_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectInboundById" resultMap="InboundOrderResultMap">
+        SELECT * FROM inbound_order WHERE id = #{id}
+    </select>
+
+    <delete id="deleteInboundById">
+        DELETE FROM inbound_order WHERE id = #{id}
+    </delete>
+
+    <select id="searchInboundsByKeyword" resultMap="InboundOrderResultMap">
+        SELECT io.* FROM inbound_order io
+                             LEFT JOIN warehouse w ON io.warehouse_id = w.id
+                             LEFT JOIN material m ON io.material_id = m.id
+        WHERE io.order_no LIKE CONCAT('%', #{keyword}, '%')
+           OR w.warehouse_name LIKE CONCAT('%', #{keyword}, '%')
+           OR m.material_name LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- OutboundOrder 出库单 -->
+    <select id="selectAllOutbounds" resultMap="OutboundOrderResultMap">
+        SELECT * FROM outbound_order
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countOutbounds" resultType="int">
+        SELECT COUNT(*) FROM outbound_order
+    </select>
+
+    <insert id="insertOutbound" parameterType="org.example.pojo.OutboundOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO outbound_order(order_no, warehouse_id, material_id, batch_no, quantity,
+                                   purpose, recipient, outbound_time, operator_id, remarks, status)
+        VALUES (#{orderNo}, #{warehouseId}, #{materialId}, #{batchNo}, #{quantity},
+                #{purpose}, #{recipient}, #{outboundTime}, #{operatorId}, #{remarks}, #{status})
+    </insert>
+
+    <update id="updateOutbound" parameterType="org.example.pojo.OutboundOrder">
+        UPDATE outbound_order
+        SET order_no = #{orderNo},
+            warehouse_id = #{warehouseId},
+            material_id = #{materialId},
+            batch_no = #{batchNo},
+            quantity = #{quantity},
+            purpose = #{purpose},
+            recipient = #{recipient},
+            outbound_time = #{outboundTime},
+            operator_id = #{operatorId},
+            remarks = #{remarks},
+            status = #{status},
+            create_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectOutboundById" resultMap="OutboundOrderResultMap">
+        SELECT * FROM outbound_order WHERE id = #{id}
+    </select>
+
+    <delete id="deleteOutboundById">
+        DELETE FROM outbound_order WHERE id = #{id}
+    </delete>
+
+    <select id="searchOutboundsByKeyword" resultMap="OutboundOrderResultMap">
+        SELECT oo.* FROM outbound_order oo
+                             LEFT JOIN warehouse w ON oo.warehouse_id = w.id
+                             LEFT JOIN material m ON oo.material_id = m.id
+        WHERE oo.order_no LIKE CONCAT('%', #{keyword}, '%')
+           OR w.warehouse_name LIKE CONCAT('%', #{keyword}, '%')
+           OR m.material_name LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <select id="getMaterialByNo" parameterType="string" resultType="org.example.pojo.Material">
+        SELECT * FROM material WHERE material_no = #{materialNo}
+    </select>
+
+    <select id="getWarehouseByNo" parameterType="string" resultType="org.example.pojo.Warehouse">
+        SELECT * FROM warehouse WHERE warehouse_no = #{warehouseNo}
+    </select>
+</mapper>

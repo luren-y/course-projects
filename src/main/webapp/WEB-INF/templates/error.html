@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统错误 - 页面无法访问</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .error-container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 40px 30px;
+        }
+
+        .error-icon {
+            font-size: 100px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+        }
+
+        .error-code {
+            font-size: 120px;
+            font-weight: 700;
+            color: #ff6b6b;
+            line-height: 1;
+            margin: 10px 0;
+        }
+
+        .error-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .error-message {
+            font-size: 18px;
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .error-details {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            width: 100%;
+            text-align: left;
+            border-left: 4px solid #ff6b6b;
+            display: none;
+        }
+
+        .error-details.show {
+            display: block;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+
+        .btn-outline:hover {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .toggle-details {
+            margin-top: 15px;
+            color: #3498db;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 576px) {
+            .error-container {
+                padding: 30px 20px;
+            }
+
+            .error-code {
+                font-size: 80px;
+            }
+
+            .error-title {
+                font-size: 24px;
+            }
+
+            .error-message {
+                font-size: 16px;
+            }
+
+            .error-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <div class="error-icon">⚠️</div>
+    <div class="error-code" th:text="${errorCode}">500</div>
+    <h1 class="error-title" th:text="${errorTitle}">服务器内部错误</h1>
+    <p class="error-message" th:text="${errorMessage}">
+        抱歉，服务器在处理您的请求时遇到了问题。请稍后再试，或联系系统管理员。
+    </p>
+
+    <div class="error-details" id="errorDetails">
+        <p><strong>错误详情：</strong></p>
+        <p th:text="${errorDetail}">未提供详细错误信息</p>
+        <p><strong>时间戳：</strong> <span th:text="${timestamp}"></span></p>
+        <p><strong>路径：</strong> <span th:text="${path}"></span></p>
+    </div>
+
+    <button class="toggle-details" id="toggleDetails">显示错误详情</button>
+
+    <div class="error-actions">
+        <a th:href="@{/}" class="btn btn-primary">返回首页</a>
+        <a href="javascript:history.back()" class="btn btn-secondary">返回上页</a>
+        <button class="btn btn-outline" onclick="location.reload()">重新加载</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // 切换错误详情显示
+        document.getElementById('toggleDetails').addEventListener('click', function () {
+            const details = document.getElementById('errorDetails');
+            details.classList.toggle('show');
+            this.textContent = details.classList.contains('show') ? '隐藏错误详情' : '显示错误详情';
+        });
+    });
+</script>
+</body>
+</html>
