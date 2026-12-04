@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    active: dev
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 10MB
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher   # knife4j/springfox 兼容 Spring Boot 2.7
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  global-config:
+    db-config:
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# Sa-Token 配置
+sa-token:
+  token-name: satoken
+  timeout: 604800            # 用户 token 有效期 7 天
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+
+# AI Agent 子服务配置(内网)
+agent:
+  base-url: http://127.0.0.1:8000
+  token: your-shared-secret-key
+  timeout: 8000              # 调用 Agent 超时(毫秒);大模型生成约3-8秒,Agent不可用时连接拒绝会即时降级
+
+# 文件上传目录(本地磁盘)
+upload:
+  path: ./upload
+
+# Knife4j 文档
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn

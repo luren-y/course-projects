@@ -1,0 +1,63 @@
+/* ============ 响应式适配(断点 768px) ============ */
+@media (max-width: 768px) {
+  .app-main {
+    padding: 12px;
+  }
+
+  /* 卡片网格:单列 */
+  .grid-3, .grid-4 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 导航汉堡菜单 */
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 10px 0;
+  }
+  .nav-links.open {
+    display: flex;
+  }
+  .nav-links a {
+    padding: 12px 20px;
+  }
+  .nav-toggle {
+    display: block !important;
+  }
+
+  /* 详情页上下堆叠 */
+  .detail-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 表单宽度100% */
+  .form-input, .form-select, .form-textarea, .btn {
+    width: 100%;
+  }
+
+  .page-title {
+    font-size: 18px;
+  }
+}
+
+/* 网格 */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(3, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}

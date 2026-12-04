@@ -1,0 +1,45 @@
+婚庆服务平台 · 项目打包说明
+================================
+
+一、目录结构
+--------------------------------
+婚庆服务平台/
+├── wedding-server/   Java 后端(Spring Boot 2.7 + MyBatis-Plus + Sa-Token),端口 8080
+├── wedding-front/     Vue3 前台(新人端,响应式),端口 5173
+├── wedding-admin/     Vue3 管理后台(Element-Plus),端口 5174
+├── wedding-agent/     Python AI Agent(FastAPI + DeepSeek),端口 8000
+├── docs/              项目文档(企划书、使用手册等)
+├── scripts/           辅助脚本(爬图、数据生成等)
+└── wedding_db.sql     数据库初始化脚本(9+ 张表 + 初始化数据)
+
+二、运行步骤(按顺序)
+--------------------------------
+1) 数据库:执行 wedding_db.sql(MySQL 8.0)导入库 wedding_db
+2) 后端:
+   cd wedding-server
+   java -jar target/wedding-server-1.0.0.jar
+   或 IDEA 打开工程运行 WeddingApplication
+   (数据库账号密码见 src/main/resources/application-dev.yml)
+3) AI Agent:
+   cd wedding-agent
+   python -m venv .venv
+   .venv\Scripts\pip install -r requirements.txt
+   复制 .env.example 为 .env,填入 DEEPSEEK_API_KEY(系统环境变量已有可自动读取)
+   .venv\Scripts\python main.py
+4) 前台:cd wedding-front && npm install && npm run dev
+5) 后台:cd wedding-admin && npm install && npm run dev
+
+三、访问与账号
+--------------------------------
+前台(新人):http://localhost:5173
+后台(管理):http://localhost:5174  → admin / 123456
+接口文档:   http://localhost:8080/doc.html
+前台演示用户:testuser01 / 123456;fronttest / newpass888(有已完成订单,可体验评价)
+
+四、注意事项
+--------------------------------
+- 本包为源代码交付:已剔除 node_modules、.venv、target、dist 等可再生目录与运行日志,
+  执行前请先按第二步安装依赖/重新编译(java -jar 前需先 mvn package)。
+- wedding-agent/.env(含 DeepSeek API Key)为安全起见未打包,
+  部署时从 .env.example 复制并填入密钥;若系统环境变量已配置 DEEPSEEK_API_KEY 则自动生效。
+- 打包时未包含各工程运行后产生的日志与临时文件。

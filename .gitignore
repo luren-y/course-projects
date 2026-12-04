@@ -1,28 +1,37 @@
-# Maven 构建产物
+# ===== 依赖与构建产物 =====
+node_modules/
+dist/
 target/
-*.class
+build/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
 *.jar
 *.war
-*.ear
 
-# IDE 配置
+# ===== 环境变量与密钥 =====
+.env
+.env.*
+!.env.example
+*.local.properties
+
+# ===== 数据库与运行时数据 =====
+*.db
+*.db-journal
+vector_store/
+generated/
+
+# ===== IDE / 系统文件 =====
 .idea/
-*.iml
-*.ipr
-*.iws
-.classpath
-.project
-.settings/
 .vscode/
-
-# 日志与临时文件
+*.iml
+.DS_Store
+Thumbs.db
 *.log
 *.tmp
 *.swp
-.DS_Store
-Thumbs.db
 
-# 本地环境与密钥，禁止提交
-.env
-*.local.properties
-src/main/resources/application-local.properties
+# ===== 个人信息（禁止上传） =====
+*报名表*
+*学号*
