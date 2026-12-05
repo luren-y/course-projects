@@ -12,16 +12,18 @@
 
 | 项目 | 技术栈 | 简介 | 状态 |
 | --- | --- | --- | --- |
-| [大棚管理系统](#大棚管理系统greenhouse-management-system) | SSM + MySQL + Thymeleaf | 大棚/农场综合管理平台，集成 DeepSeek AI 问答助手 | 已完成 |
-| [婚庆服务平台](#婚庆服务平台wedding-service-platform) | Spring Boot + Vue3 + FastAPI | 四端架构婚庆平台，集成 AI Agent 智能推荐与知识库问答 | 已完成 |
-| [智能知识库](#智能知识库zhiyuan) | FastAPI + Vue3 + RAG | 基于检索增强生成的智能问答系统，支持多轮对话与知识管理 | 已完成 |
-| [Python 练习脚本](#python-练习脚本) | Python | 日常 Python 学习与练手代码合集 | 持续更新 |
+| [大棚管理系统](大棚管理系统/) | SSM + MySQL + Thymeleaf | 大棚/农场综合管理平台，集成 DeepSeek AI 问答助手 | 已完成 |
+| [婚庆服务平台](婚庆服务平台/) | Spring Boot + Vue3 + FastAPI | 四端架构婚庆平台，集成 AI Agent 智能推荐与知识库问答 | 已完成 |
+| [智能知识库](智能知识库/) | FastAPI + Vue3 + RAG | 基于检索增强生成的智能问答系统，支持多轮对话与知识管理 | 已完成 |
+| [Python 练习脚本](Python练习/) | Python | 日常 Python 学习与练手代码合集 | 持续更新 |
 
-> 每个项目独立成目录，内含各自的 README / 依赖清单 / 数据库脚本，可进入目录查看详细运行说明。
+> 四个项目各自独立成目录，点击项目名可直接进入目录查看源码与运行说明。
 
 ## 项目详情
 
 ### 大棚管理系统（Greenhouse Management System）
+
+> 项目目录：`大棚管理系统/`
 
 基于 SSM（Spring + SpringMVC + MyBatis）的大棚/农场综合管理平台，曾作为 E 流杯软件作品类参赛项目。系统覆盖农田、土壤、库存、财务、员工、土地利用等日常管理场景，并集成 DeepSeek 大模型提供中文农业问答与系统功能导航。
 
@@ -49,15 +51,16 @@
 #### 本地运行
 
 1. 安装 JDK 17、Maven 和 Tomcat 9（Tomcat 10+ 与 Spring 5 的 javax 包不兼容）。
-2. 新建 MySQL 数据库 `ssm`，然后依次执行 `sql/` 目录下的建表语句。
-3. 配置数据库连接，二选一：
+2. 进入项目目录：`cd 大棚管理系统`。
+3. 新建 MySQL 数据库 `ssm`，然后依次执行 `sql/` 目录下的建表语句。
+4. 配置数据库连接，二选一：
    - 修改 `src/main/resources/jdbc.properties` 中的 `jdbc.username`、`jdbc.password`；
    - 或设置环境变量 `DB_PASSWORD`（推荐，避免把密码写进仓库）。
-4. 配置 AI 助手密钥（可选，不配置则 AI 问答不可用）：
+5. 配置 AI 助手密钥（可选，不配置则 AI 问答不可用）：
    ```bash
    export DEEPSEEK_API_KEY=你的密钥      # Windows PowerShell: $env:DEEPSEEK_API_KEY="你的密钥"
    ```
-5. 构建并部署：
+6. 构建并部署：
    ```bash
    mvn clean package
    ```
@@ -66,7 +69,7 @@
 #### 目录结构
 
 ```
-.
+大棚管理系统/
 ├── pom.xml                     # Maven 配置
 ├── src/main/java/              # Java 源码（controller / service / mapper / pojo / util）
 ├── src/main/resources/         # Spring 配置、MyBatis 映射、属性文件
